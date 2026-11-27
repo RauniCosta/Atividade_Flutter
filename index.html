@@ -1,0 +1,3353 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="bauhaus">
+  <title>Oficina Desmancha e Monta — UC12 Interfaces Mobile</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Bauhaus) */
+      --background: #f5f0e8;
+      --surface-container-low: #f2ede5;
+      --surface-container: #eee9e0;
+      --surface-container-high: #e8e3da;
+
+      /* Ink */
+      --on-surface: #1a1a1a;
+      --on-surface-variant: #4a4a4a;
+
+      /* Lines */
+      --outline: #1a1a1a;
+      --outline-variant: #d0cbc3;
+
+      /* Accents */
+      --primary: #1a1a1a;
+      --on-primary: #ffffff;
+      --primary-container: #ffcc00;
+      --on-primary-container: #1a1a1a;
+      --secondary: #e63b2e;
+      --tertiary: #0055ff;
+      --on-tertiary: #ffffff;
+      --error: #cc0000;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #e63b2e;
+      --data-2: #0055ff;
+      --data-3: #1a1a1a;
+      --data-4: #9a7300;
+      --data-context: #b5afa5;
+
+      /* Fonts */
+      --font-headline: 'Space Grotesk', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-label: 'Space Grotesk', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --border-thick: 3px solid var(--outline);
+      --border-medium: 2px solid var(--outline);
+      --offset-shadow: 5px 5px 0 var(--outline);
+      --offset-shadow-sm: 3px 3px 0 var(--outline);
+      --rule-heavy: 6px solid var(--outline);
+
+      /* Semantic tokens */
+      --positive: #157a3c;
+      --on-positive: #ffffff;
+      --positive-bg: #dff2e6;
+      --warning: #9a7300;
+      --error-bg: #fce6e6;
+      --focus: #0055ff;
+
+      /* Code & simulator tokens */
+      --code-bg: #1a1a1a;
+      --code-surface: #262626;
+      --code-border: #3d3d3d;
+      --code-text: #f5f0e8;
+      --code-muted: #b5afa5;
+      --code-kw: #ffcc00;
+      --code-widget: #7eb0ff;
+      --code-str: #8ae6a2;
+      --code-num: #ff9d6e;
+
+      --phone-chassis: #1a1a1a;
+      --phone-screen-bg: #ffffff;
+      --phone-screen-text: #1a1a1a;
+      --phone-screen-muted: #4a4a4a;
+      --phone-appbar-bg: #0055ff;
+      --phone-appbar-text: #ffffff;
+      --phone-card-bg: #f2ede5;
+      --phone-btn-bg: #1a1a1a;
+      --phone-btn-text: #ffffff;
+      --phone-thumb-good: #157a3c;
+      --phone-thumb-mid: #9a7300;
+      --phone-thumb-hard: #cc0000;
+      --phone-soft-blue: #dce7ff;
+      --phone-overflow-y: #ffcc00;
+      --phone-overflow-b: #1a1a1a;
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.5rem, 1.4rem + 4.2vw, 4.75rem);
+      --headline-size: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+      --subhead-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.4375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.22vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.14vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      scroll-behavior: smooth;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    p {
+      margin: 0;
+      max-width: 68ch;
+    }
+    .title {
+      font-size: var(--display-size);
+      line-height: 0.98;
+      letter-spacing: -0.03em;
+      margin-bottom: var(--space-md);
+    }
+    .title mark {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding-inline: var(--space-sm);
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+    .lede {
+      font-size: var(--subhead-size);
+      line-height: 1.45;
+      color: var(--on-surface-variant);
+      max-width: 64ch;
+    }
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: var(--space-xs) var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .kicker--yellow {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: var(--border-medium);
+    }
+    .kicker--blue {
+      background: var(--tertiary);
+      color: var(--on-tertiary);
+    }
+    .section-title {
+      font-size: var(--headline-size);
+      line-height: 1.06;
+      letter-spacing: -0.02em;
+      margin-bottom: var(--space-sm);
+    }
+    .subhead {
+      font-size: var(--subhead-size);
+      line-height: 1.25;
+      margin-bottom: var(--space-sm);
+    }
+    .label-text {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+
+    /* Bauhaus Containers & Blocks */
+    .block {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background: var(--surface-container-low);
+      padding: var(--space-lg);
+    }
+    .block--white {
+      background: var(--phone-screen-bg);
+    }
+    .block--yellow {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .block--blue {
+      background: var(--tertiary);
+      color: var(--on-tertiary);
+    }
+    .block--blue h3, .block--blue p, .block--blue .label-text {
+      color: var(--on-tertiary);
+    }
+
+    .section-open {
+      --accent: var(--tertiary);
+      border-top: var(--space-sm) solid var(--accent);
+      padding-top: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .section-open--blue { --accent: var(--tertiary); }
+    .section-open--red { --accent: var(--secondary); }
+    .section-open--yellow { --accent: var(--primary-container); }
+    .section-open--black { --accent: var(--primary); }
+
+    .divider {
+      border: 0;
+      border-top: var(--rule-heavy);
+      margin-block: var(--space-md);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow-sm);
+      cursor: pointer;
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      text-decoration: none;
+      transition: transform var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--primary);
+      color: var(--on-primary);
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0 var(--outline);
+    }
+    .btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: 0 0 0 var(--outline);
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .btn--primary {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn--blue {
+      background: var(--tertiary);
+      color: var(--on-tertiary);
+    }
+    .btn--active {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn--sm {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Header & Progress Strip */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .competency-note {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      border: var(--border-medium);
+      border-radius: var(--rounded);
+      padding: 2px var(--space-sm);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .tag--blue {
+      background: var(--tertiary);
+      color: var(--on-tertiary);
+    }
+    .tag--yellow {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .tag--green {
+      background: var(--positive);
+      color: var(--on-positive);
+    }
+    .tag--error {
+      background: var(--error);
+      color: var(--on-error);
+    }
+
+    .progress-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .stage-nav-card {
+      display: grid;
+      gap: var(--space-xs);
+      padding: var(--space-md);
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow-sm);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      text-decoration: none;
+      transition: transform var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+    .stage-nav-card:hover {
+      background: var(--primary-container);
+      transform: translate(-1px, -1px);
+    }
+    .stage-nav-card.is-done {
+      background: var(--positive-bg);
+    }
+    .stage-nav-num {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.5rem;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      padding-top: var(--space-sm);
+      border-top: var(--border-thick);
+    }
+    .meter-track {
+      flex: 1 1 240px;
+      height: 18px;
+      border: var(--border-medium);
+      background: var(--surface-container-high);
+      position: relative;
+    }
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--tertiary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    /* Two-column asymmetric workbenches */
+    .workbench {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .workbench--equal {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    }
+    .stack {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    /* Interactive Code Viewer */
+    .code-shell {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background: var(--code-bg);
+      color: var(--code-text);
+      overflow: hidden;
+    }
+    .code-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--code-surface);
+      border-bottom: 2px solid var(--code-border);
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--code-muted);
+    }
+    .code-body {
+      padding: var(--space-md);
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      margin: 0;
+    }
+    .code-node {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      border-left: 4px solid transparent;
+      color: inherit;
+      font-family: inherit;
+      font-size: inherit;
+      line-height: inherit;
+      padding: 4px var(--space-sm);
+      cursor: pointer;
+      white-space: pre-wrap;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+    .code-node:hover {
+      background: var(--code-surface);
+      border-left-color: var(--code-widget);
+    }
+    .code-node.is-selected {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-left-color: var(--secondary);
+      font-weight: 600;
+    }
+    .code-node.is-selected .tok-kw,
+    .code-node.is-selected .tok-w,
+    .code-node.is-selected .tok-s,
+    .code-node.is-selected .tok-n {
+      color: var(--on-primary-container);
+    }
+    .tok-kw { color: var(--code-kw); }
+    .tok-w { color: var(--code-widget); }
+    .tok-s { color: var(--code-str); }
+    .tok-n { color: var(--code-num); }
+    .tok-c { color: var(--code-muted); }
+
+    /* Widget Tree Visualizer */
+    .tree-box {
+      border: var(--border-medium);
+      background: var(--surface-container);
+      padding: var(--space-md);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      display: grid;
+      gap: 4px;
+    }
+    .tree-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: 4px var(--space-sm);
+      border-left: 3px solid var(--outline);
+      background: var(--surface-container-low);
+      cursor: pointer;
+    }
+    .tree-item.is-selected {
+      background: var(--primary-container);
+      font-weight: 700;
+    }
+
+    /* Smartphone Simulator */
+    .phone-wrap {
+      display: grid;
+      gap: var(--space-md);
+      justify-items: center;
+    }
+    .phone-frame {
+      width: 100%;
+      max-width: 340px;
+      border: 4px solid var(--phone-chassis);
+      border-radius: 16px;
+      background: var(--phone-chassis);
+      padding: 10px;
+      box-shadow: var(--offset-shadow);
+      transition: max-width var(--dur-short) var(--ease-out);
+    }
+    .phone-frame.is-tablet {
+      max-width: 480px;
+    }
+    .phone-notch {
+      width: 96px;
+      height: 12px;
+      background: var(--code-surface);
+      margin: 0 auto 8px;
+      border-radius: 6px;
+    }
+    .phone-screen {
+      background: var(--phone-screen-bg);
+      color: var(--phone-screen-text);
+      min-height: 470px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      border: 2px solid var(--phone-chassis);
+      overflow: hidden;
+    }
+    .phone-screen.is-colorblind {
+      filter: saturate(0.28) sepia(0.22);
+    }
+    .phone-statusbar {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .phone-appbar {
+      background: var(--phone-appbar-bg);
+      color: var(--phone-appbar-text);
+      padding: 12px 14px;
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--outline);
+    }
+    .phone-body {
+      flex: 1 1 auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+    }
+    .phone-element {
+      cursor: pointer;
+      outline: 2px solid transparent;
+      transition: outline-color var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+    }
+    .phone-element.is-highlighted {
+      outline: 3px solid var(--secondary);
+      outline-offset: 2px;
+    }
+
+    /* Thumb Zone Overlay (flat, crisp architectural regions - no blur/transparency) */
+    .thumb-overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .thumb-overlay.is-visible {
+      display: flex;
+    }
+    .tz-band {
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-end;
+      padding: 6px;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .tz-hard {
+      flex: 1.1;
+      border: 3px dashed var(--phone-thumb-hard);
+    }
+    .tz-mid {
+      flex: 1.1;
+      border-inline: 3px dashed var(--phone-thumb-mid);
+      border-bottom: 3px dashed var(--phone-thumb-mid);
+    }
+    .tz-good {
+      flex: 1.4;
+      border: 3px dashed var(--phone-thumb-good);
+    }
+    .tz-badge {
+      padding: 2px 6px;
+      color: var(--on-primary);
+    }
+    .tz-badge--hard { background: var(--phone-thumb-hard); }
+    .tz-badge--mid { background: var(--phone-thumb-mid); }
+    .tz-badge--good { background: var(--phone-thumb-good); }
+
+    /* Virtual Keyboard & Overflow */
+    .virtual-keyboard {
+      background: var(--code-surface);
+      color: var(--code-text);
+      padding: 10px 8px;
+      border-top: 3px solid var(--outline);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      display: none;
+      gap: 4px;
+    }
+    .virtual-keyboard.is-open {
+      display: grid;
+    }
+    .kb-row {
+      display: flex;
+      gap: 4px;
+      justify-content: center;
+    }
+    .kb-key {
+      background: var(--code-border);
+      padding: 4px 6px;
+      border-radius: 2px;
+    }
+    .overflow-stripe {
+      display: none;
+      padding: 4px 8px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.72rem;
+      text-align: center;
+      color: var(--phone-overflow-b);
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--phone-overflow-y),
+        var(--phone-overflow-y) 8px,
+        var(--phone-overflow-b) 8px,
+        var(--phone-overflow-b) 16px
+      );
+    }
+    .overflow-stripe span {
+      background: var(--phone-overflow-y);
+      padding: 1px 4px;
+    }
+    .overflow-stripe.is-visible {
+      display: block;
+    }
+
+    /* Phone SnackBar */
+    .phone-snackbar {
+      background: var(--primary);
+      color: var(--primary-container);
+      padding: 8px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      border-top: 2px solid var(--primary-container);
+      display: none;
+    }
+    .phone-snackbar.is-visible {
+      display: block;
+    }
+
+    /* Form Controls */
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .text-input, .textarea-input, .select-input {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      color: var(--on-surface);
+      background: var(--phone-screen-bg);
+      border: var(--border-medium);
+      border-radius: var(--rounded);
+    }
+    .textarea-input {
+      min-height: 96px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    .code-textarea {
+      width: 100%;
+      min-height: 340px;
+      padding: var(--space-md);
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: var(--code-text);
+      background: var(--code-bg);
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      resize: vertical;
+    }
+    .range-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 76px;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    input[type="range"] {
+      width: 100%;
+      min-height: 44px;
+      accent-color: var(--tertiary);
+      cursor: pointer;
+    }
+    .num-input {
+      height: 44px;
+      padding: 0 var(--space-sm);
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-align: center;
+      border: var(--border-medium);
+      background: var(--phone-screen-bg);
+      color: var(--on-surface);
+    }
+
+    /* Quiz / Checklists / Reflections */
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .quiz-card {
+      border: var(--border-thick);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+    .choice-btn {
+      width: 100%;
+      min-height: 44px;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-body);
+      font-size: 0.92rem;
+      font-weight: 600;
+      border: var(--border-medium);
+      background: var(--phone-screen-bg);
+      color: var(--on-surface);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .choice-btn:hover {
+      background: var(--primary-container);
+    }
+    .choice-btn.is-correct {
+      background: var(--positive-bg);
+      border-color: var(--positive);
+    }
+    .choice-btn.is-wrong {
+      background: var(--error-bg);
+      border-color: var(--error);
+    }
+    .feedback-box {
+      padding: var(--space-sm) var(--space-md);
+      border-left: 5px solid var(--outline);
+      background: var(--surface-container-high);
+      font-size: 0.9rem;
+      display: none;
+    }
+    .feedback-box.is-visible { display: block; }
+    .feedback-box.is-ok {
+      border-left-color: var(--positive);
+      background: var(--positive-bg);
+    }
+    .feedback-box.is-warn {
+      border-left-color: var(--error);
+      background: var(--error-bg);
+    }
+
+    /* Reflection Box */
+    .reflection-card {
+      border: var(--border-thick);
+      box-shadow: var(--offset-shadow);
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .scale-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .scale-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border: var(--border-medium);
+      background: var(--phone-screen-bg);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .scale-btn.is-picked {
+      background: var(--primary-container);
+      box-shadow: var(--offset-shadow-sm);
+    }
+
+    /* Parsons Problem (Stage 3) */
+    .chip-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding: var(--space-md);
+      border: var(--border-medium);
+      background: var(--surface-container);
+    }
+    .code-chip {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 600;
+      border: var(--border-medium);
+      background: var(--phone-screen-bg);
+      color: var(--on-surface);
+      box-shadow: var(--offset-shadow-sm);
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+    .code-chip:hover:not(:disabled) {
+      background: var(--primary-container);
+      transform: translate(-1px, -1px);
+    }
+    .code-chip.is-active-chip {
+      background: var(--tertiary);
+      color: var(--on-tertiary);
+    }
+    .code-chip:disabled {
+      opacity: 0.4;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+    .slot-btn {
+      display: inline-flex;
+      align-items: center;
+      min-height: 34px;
+      padding: 2px 10px;
+      margin: 2px 0;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 2px dashed var(--code-kw);
+      background: var(--code-surface);
+      color: var(--code-kw);
+      cursor: pointer;
+    }
+    .slot-btn.is-filled {
+      border-style: solid;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary-container);
+    }
+    .slot-btn.is-correct {
+      background: var(--positive);
+      color: var(--on-positive);
+      border-color: var(--positive);
+    }
+    .slot-btn.is-wrong {
+      background: var(--error);
+      color: var(--on-error);
+      border-color: var(--error);
+    }
+
+    .parsons-order-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .order-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border: var(--border-medium);
+      background: var(--phone-screen-bg);
+    }
+    .order-actions {
+      display: flex;
+      gap: var(--space-xs);
+    }
+
+    /* Status Table / Metrics */
+    .status-list {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+      font-size: 0.9rem;
+    }
+
+    /* Responsive adjustments */
+    .card-wrapper { container-type: inline-size; }
+    @container (max-width: 480px) {
+      .hero-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid,
+      .workbench,
+      .workbench--equal,
+      .progress-strip {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-lg);
+      }
+      .block, .reflection-card {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- HEADER / HERO -->
+    <header class="stack">
+      <div class="kicker">
+        <i data-lucide="wrench" width="16" height="16" aria-hidden="true"></i>
+        <span>UC12 · Recuperação Contínua · Indicadores 2 e 3</span>
+      </div>
+
+      <div class="hero-grid">
+        <div>
+          <h1 class="title">Oficina <mark>Desmancha</mark> e Monta</h1>
+          <p class="lede">
+            Você não precisa decorar a sintaxe do Flutter de uma vez para criar interfaces mobile
+            ergonômicas e bem estruturadas. Nesta oficina prática, você vai abrir o código por dentro,
+            ajustar parâmetros reais de usabilidade, encaixar peças e sair com um app pessoal pronto
+            para entrega.
+          </p>
+        </div>
+
+        <aside class="block block--yellow competency-note" aria-label="Foco da recuperação">
+          <div class="label-text">O que vamos recompor aqui</div>
+          <p><strong>Indicador 2:</strong> Desenvolver layouts com usabilidade, contraste acessível, Lei de Fitts e alcance do polegar (Thumb Zones).</p>
+          <p><strong>Indicador 3:</strong> Organizar o código Dart/Flutter com boas práticas, hierarquia limpa de widgets e zero erros de compilação.</p>
+          <div class="btn-row">
+            <span class="tag">Autonomia</span>
+            <span class="tag">Visão Crítica</span>
+            <span class="tag">Domínio Técnico</span>
+          </div>
+        </aside>
+      </div>
+
+      <!-- PROGRESS STRIP -->
+      <section class="block stack" aria-label="Progresso nas 4 etapas">
+        <div class="progress-strip">
+          <a href="#etapa-1" class="stage-nav-card" id="nav-card-1">
+            <div class="btn-row" style="justify-content: space-between;">
+              <span class="stage-nav-num">01</span>
+              <span class="tag" id="badge-stage-1">Pendente</span>
+            </div>
+            <strong>Raio-X e Reconhecimento</strong>
+            <span class="label-text">Ler a árvore sem medo</span>
+          </a>
+
+          <a href="#etapa-2" class="stage-nav-card" id="nav-card-2">
+            <div class="btn-row" style="justify-content: space-between;">
+              <span class="stage-nav-num">02</span>
+              <span class="tag" id="badge-stage-2">Pendente</span>
+            </div>
+            <strong>Modificação Guiada</strong>
+            <span class="label-text">Fitts, contraste e bugs</span>
+          </a>
+
+          <a href="#etapa-3" class="stage-nav-card" id="nav-card-3">
+            <div class="btn-row" style="justify-content: space-between;">
+              <span class="stage-nav-num">03</span>
+              <span class="tag" id="badge-stage-3">Pendente</span>
+            </div>
+            <strong>Complete as Lacunas</strong>
+            <span class="label-text">Montagem LinkTree de Bolso</span>
+          </a>
+
+          <a href="#etapa-4" class="stage-nav-card" id="nav-card-4">
+            <div class="btn-row" style="justify-content: space-between;">
+              <span class="stage-nav-num">04</span>
+              <span class="tag" id="badge-stage-4">Pendente</span>
+            </div>
+            <strong>Construção e Entrega</strong>
+            <span class="label-text">Customizar, validar e baixar</span>
+          </a>
+        </div>
+
+        <div class="progress-meta-bar">
+          <div style="display:flex; align-items:center; gap:var(--space-md); flex:1 1 320px;">
+            <span class="label-text" id="progress-summary">0 de 4 etapas registradas</span>
+            <div class="meter-track" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" id="progress-bar-wrap">
+              <div class="meter-fill" id="progress-bar-fill"></div>
+            </div>
+          </div>
+          <button type="button" class="btn btn--sm" id="btn-reset-all" onclick="handleResetAll(this)">
+            <i data-lucide="rotate-ccw" width="15" height="15" aria-hidden="true"></i>
+            Reiniciar oficina
+          </button>
+        </div>
+      </section>
+    </header>
+
+    <!-- ========================================================== -->
+    <!-- ETAPA 1: RAIO-X E RECONHECIMENTO -->
+    <!-- ========================================================== -->
+    <section id="etapa-1" class="section-open section-open--blue">
+      <div>
+        <div class="kicker kicker--blue">Etapa 01 · Raio-X e Reconhecimento</div>
+        <h2 class="section-title">A anatomia de uma tela Flutter, caixa dentro de caixa</h2>
+        <p>
+          Muita gente trava no Flutter por causa dos parênteses e vírgulas. O segredo para perder o medo é
+          parar de ler linha por linha como texto corrido e começar a enxergar <strong>caixas aninhadas</strong>
+          (pai envolvendo filho). Clique em qualquer bloco do código — ou toque diretamente no celular ao lado —
+          para descobrir o papel de cada widget.
+        </p>
+      </div>
+
+      <div class="workbench">
+        <!-- Left: Interactive X-Ray Code & Tree -->
+        <div class="stack">
+          <div class="btn-row">
+            <button type="button" class="btn btn--sm btn--active" id="btn-view-code" onclick="toggleStage1View('code')">
+              <i data-lucide="code-2" width="15" height="15" aria-hidden="true"></i>
+              Ver Código Flutter
+            </button>
+            <button type="button" class="btn btn--sm" id="btn-view-tree" onclick="toggleStage1View('tree')">
+              <i data-lucide="git-fork" width="15" height="15" aria-hidden="true"></i>
+              Ver Árvore Pai → Filho
+            </button>
+            <button type="button" class="btn btn--sm btn--primary" id="btn-toggle-tz1" onclick="toggleThumbZone1()">
+              <i data-lucide="hand" width="15" height="15" aria-hidden="true"></i>
+              Mostrar Thumb Zones
+            </button>
+          </div>
+
+          <div class="code-shell" id="s1-code-panel">
+            <div class="code-bar">
+              <span>tela_boas_vindas.dart</span>
+              <span>Clique em um bloco para inspecionar</span>
+            </div>
+            <div class="code-body" id="s1-code-nodes">
+              <button type="button" class="code-node is-selected" data-widget="scaffold" onclick="selectWidget('scaffold')"><span class="tok-kw">return</span> <span class="tok-w">Scaffold</span>(</button>
+              <button type="button" class="code-node" data-widget="appbar" onclick="selectWidget('appbar')">  appBar: <span class="tok-w">AppBar</span>(title: <span class="tok-w">Text</span>(<span class="tok-s">'Diário de Estudos'</span>)),</button>
+              <button type="button" class="code-node" data-widget="scroll" onclick="selectWidget('scroll')">  body: <span class="tok-w">SafeArea</span>(
+    child: <span class="tok-w">SingleChildScrollView</span>(</button>
+              <button type="button" class="code-node" data-widget="column" onclick="selectWidget('column')">      child: <span class="tok-w">Padding</span>(
+        padding: <span class="tok-w">EdgeInsets</span>.all(<span class="tok-n">20</span>),
+        child: <span class="tok-w">Column</span>(
+          crossAxisAlignment: <span class="tok-w">CrossAxisAlignment</span>.stretch,
+          children: [</button>
+              <button type="button" class="code-node" data-widget="container" onclick="selectWidget('container')">            <span class="tok-w">Container</span>(
+              padding: <span class="tok-w">EdgeInsets</span>.all(<span class="tok-n">16</span>),
+              color: <span class="tok-w">Color</span>(<span class="tok-n">0xFFDCE7FF</span>),
+              child: <span class="tok-w">Text</span>(<span class="tok-s">'Onde estou? Na revisão da UC12!'</span>),
+            ),</button>
+              <button type="button" class="code-node" data-widget="text" onclick="selectWidget('text')">            <span class="tok-w">SizedBox</span>(height: <span class="tok-n">16</span>),
+            <span class="tok-w">Text</span>(<span class="tok-s">'Revise 15 min hoje para fixar layouts.'</span>),</button>
+              <button type="button" class="code-node" data-widget="button" onclick="selectWidget('button')">            <span class="tok-w">SizedBox</span>(height: <span class="tok-n">180</span>),
+            <span class="tok-w">ElevatedButton</span>(
+              style: <span class="tok-w">ElevatedButton</span>.styleFrom(padding: <span class="tok-w">EdgeInsets</span>.all(<span class="tok-n">16</span>)),
+              onPressed: () {},
+              child: <span class="tok-w">Text</span>(<span class="tok-s">'Começar revisão agora'</span>),
+            ),</button>
+              <button type="button" class="code-node" data-widget="scaffold" onclick="selectWidget('scaffold')">          ],
+        ),
+      ),
+    ),
+  ),
+);</button>
+            </div>
+          </div>
+
+          <div class="tree-box" id="s1-tree-panel" style="display:none;">
+            <div class="label-text" style="margin-bottom:var(--space-xs);">Hierarquia visual de widgets (Pai → Filho)</div>
+            <div class="tree-item is-selected" data-tree="scaffold" onclick="selectWidget('scaffold')">Scaffold (Estrutura completa da tela)</div>
+            <div class="tree-item" data-tree="appbar" style="margin-left:16px;" onclick="selectWidget('appbar')">├─ appBar: AppBar (Cabeçalho fixo — "Onde estou?")</div>
+            <div class="tree-item" data-tree="scroll" style="margin-left:16px;" onclick="selectWidget('scroll')">└─ body: SafeArea → SingleChildScrollView (Rolagem segura)</div>
+            <div class="tree-item" data-tree="column" style="margin-left:32px;" onclick="selectWidget('column')">└─ Padding → Column (Empilha itens na vertical)</div>
+            <div class="tree-item" data-tree="container" style="margin-left:48px;" onclick="selectWidget('container')">├─ Container (Cartão colorido com margem interna)</div>
+            <div class="tree-item" data-tree="text" style="margin-left:48px;" onclick="selectWidget('text')">├─ Text (Mensagem de apoio objetiva)</div>
+            <div class="tree-item" data-tree="button" style="margin-left:48px;" onclick="selectWidget('button')">└─ ElevatedButton (Ação principal na Thumb Zone)</div>
+          </div>
+
+          <!-- Inspector Diagnosis Card -->
+          <div class="block block--white stack" id="s1-inspector" aria-live="polite">
+            <div class="btn-row" style="justify-content: space-between;">
+              <span class="tag tag--blue" id="insp-badge">Widget: Scaffold</span>
+              <span class="label-text" id="insp-ind">Indicador 3 · Estrutura</span>
+            </div>
+            <h3 class="subhead" id="insp-title">O esqueleto base da tela</h3>
+            <p id="insp-desc">
+              Pense no <strong>Scaffold</strong> como a folha em branco já com suporte para barra superior (<code>appBar</code>) e área útil (<code>body</code>). Sem ele, a tela não tem estrutura padrão de aplicativo.
+            </p>
+            <p class="label-text" id="insp-tip" style="text-transform:none; letter-spacing:0; color:var(--tertiary);">
+              Dica de leitura: repare que <code>appBar:</code> e <code>body:</code> são propriedades nomeadas dentro do Scaffold.
+            </p>
+          </div>
+        </div>
+
+        <!-- Right: Live Phone Screen -->
+        <div class="phone-wrap">
+          <div class="phone-frame" aria-label="Simulador de tela Flutter da Etapa 1">
+            <div class="phone-notch"></div>
+            <div class="phone-screen" id="s1-phone-screen">
+              <div class="phone-statusbar">
+                <span>09:41</span>
+                <span>5G · 92%</span>
+              </div>
+
+              <!-- Thumb Zone Overlay -->
+              <div class="thumb-overlay" id="s1-tz-overlay" aria-hidden="true">
+                <div class="tz-band tz-hard"><span class="tz-badge tz-badge--hard">Zona Difícil (Estica)</span></div>
+                <div class="tz-band tz-mid"><span class="tz-badge tz-badge--mid">Zona Média</span></div>
+                <div class="tz-band tz-good"><span class="tz-badge tz-badge--good">Thumb Zone Confortável</span></div>
+              </div>
+
+              <div class="phone-appbar phone-element" data-phone-w="appbar" onclick="selectWidget('appbar')">
+                <span>Diário de Estudos</span>
+                <i data-lucide="book-open" width="18" height="18" aria-hidden="true"></i>
+              </div>
+
+              <div class="phone-body phone-element" data-phone-w="scroll" onclick="selectWidget('scroll')">
+                <div class="phone-element" data-phone-w="container" onclick="event.stopPropagation(); selectWidget('container')" style="background:var(--phone-soft-blue); border:2px solid var(--tertiary); padding:14px; font-weight:600; font-size:0.9rem;">
+                  Onde estou? Na revisão da UC12!
+                </div>
+
+                <div class="phone-element" data-phone-w="text" onclick="event.stopPropagation(); selectWidget('text')" style="font-size:0.88rem; color:var(--phone-screen-muted); padding:4px;">
+                  Revise 15 min hoje para fixar layouts e usabilidade.
+                </div>
+
+                <div style="flex:1"></div>
+
+                <div class="phone-element" data-phone-w="button" onclick="event.stopPropagation(); selectWidget('button')" style="background:var(--tertiary); color:var(--on-tertiary); padding:15px; text-align:center; font-family:var(--font-label); font-weight:700; font-size:0.85rem; text-transform:uppercase; border:2px solid var(--outline);">
+                  Começar revisão agora
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="label-text" style="text-align:center;">Toque nas partes da tela do celular acima para destacar o código.</p>
+        </div>
+      </div>
+
+      <!-- Mini Check Etapa 1 -->
+      <div class="stack">
+        <h3 class="subhead">Checagem rápida de Raio-X (sem pressão — erre para testar!)</h3>
+        <div class="quiz-grid">
+          <div class="quiz-card">
+            <span class="label-text">Pergunta 1 · Ergonomia</span>
+            <p><strong>Por que o botão principal ficou na parte de baixo da tela?</strong></p>
+            <button type="button" class="choice-btn" onclick="answerQuiz('q1', false, 'Quase! A AppBar fica no topo para informar onde o usuário está, mas o topo é a zona mais difícil de alcançar com uma mão.')">Para ficar perto da AppBar</button>
+            <button type="button" class="choice-btn" onclick="answerQuiz('q1', true, 'Exato! Cerca de metade das pessoas usa o celular com uma mão só. Colocar a ação principal na Thumb Zone inferior reduz o esforço do polegar.')">Para ficar na Thumb Zone confortável do polegar</button>
+            <div class="feedback-box" id="fb-q1"></div>
+          </div>
+
+          <div class="quiz-card">
+            <span class="label-text">Pergunta 2 · Árvore de Widgets</span>
+            <p><strong>Qual widget organiza vários filhos um embaixo do outro?</strong></p>
+            <button type="button" class="choice-btn" onclick="answerQuiz('q2', true, 'Isso aí! O Column recebe uma lista children: [...] e empilha os widgets verticalmente, de cima para baixo.')">Column (com children: [...])</button>
+            <button type="button" class="choice-btn" onclick="answerQuiz('q2', false, 'O Text só desenha uma string na tela. Quem empilha vários widgets na vertical é o Column.')">Text (com child:)</button>
+            <div class="feedback-box" id="fb-q2"></div>
+          </div>
+
+          <div class="quiz-card">
+            <span class="label-text">Pergunta 3 · Proteção de Tela</span>
+            <p><strong>Para que serve o SingleChildScrollView envolvendo o Column?</strong></p>
+            <button type="button" class="choice-btn" onclick="answerQuiz('q3', false, 'Ele não muda cores; quem define cor de fundo ou decoração é o Container ou o Scaffold.')">Para pintar o fundo da tela</button>
+            <button type="button" class="choice-btn" onclick="answerQuiz('q3', true, 'Perfeito! Ele ativa a rolagem para que telas menores ou o teclado virtual não esmaguem o conteúdo nem gerem erro de overflow.')">Para permitir rolagem e evitar corte quando o teclado abrir</button>
+            <div class="feedback-box" id="fb-q3"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Autoavaliação Formativa Etapa 1 -->
+      <div class="reflection-card">
+        <div class="btn-row" style="justify-content: space-between;">
+          <span class="kicker kicker--yellow" style="margin:0;">Parada Reflexiva · Autoavaliação Formativa (Etapa 1)</span>
+          <span class="tag" id="ref-status-1">Aguardando registro</span>
+        </div>
+        <p><strong>Como está a sua leitura da árvore de widgets agora?</strong></p>
+        <div class="scale-row" role="group" aria-label="Nível de confiança na Etapa 1">
+          <button type="button" class="scale-btn" data-ref="1" data-val="Ainda confundo" onclick="setReflectionScale(1, 'Ainda confundo', this)">Ainda confundo</button>
+          <button type="button" class="scale-btn" data-ref="1" data-val="Entendo com apoio" onclick="setReflectionScale(1, 'Entendo com apoio', this)">Entendo com apoio</button>
+          <button type="button" class="scale-btn" data-ref="1" data-val="Leio com segurança" onclick="setReflectionScale(1, 'Leio com segurança', this)">Leio com segurança</button>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="ref-note-1">O que fez mais sentido nesta etapa? (anotação rápida)</label>
+          <input type="text" class="text-input" id="ref-note-1" placeholder="Ex: Entendi que Column empilha na vertical e Scaffold é a base..." oninput="saveReflectionNote(1, this.value)">
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn--blue" onclick="completeStage(1)">
+            <i data-lucide="check-square" width="16" height="16" aria-hidden="true"></i>
+            Concluir Etapa 1 e seguir
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- ========================================================== -->
+    <!-- ETAPA 2: MODIFICAÇÃO GUIADA & ERROS COMUNS -->
+    <!-- ========================================================== -->
+    <section id="etapa-2" class="section-open section-open--red">
+      <div>
+        <div class="kicker">Etapa 02 · Modificação Guiada e Diagnóstico</div>
+        <h2 class="section-title">Ajuste a ergonomia real e conserte bugs sem pânico</h2>
+        <p>
+          Na tela abaixo, um usuário real teria dificuldade: o botão está pequeno demais para o dedo
+          (<strong>Lei de Fitts</strong>), longe do polegar e com contraste fraco. Ajuste os parâmetros
+          nos controles até cumprir todos os critérios do <strong>Indicador 2</strong> e depois entre no
+          pronto-socorro do compilador.
+        </p>
+      </div>
+
+      <!-- 2A: Ergonomic Parameter Lab -->
+      <div class="workbench">
+        <div class="stack">
+          <div class="block stack">
+            <h3 class="subhead">Bancada de Parâmetros (Indicador 2)</h3>
+
+            <div class="field-group">
+              <label class="field-label" for="s2-pad-range">
+                <span>1. Padding vertical do botão (Lei de Fitts)</span>
+                <span class="tag" id="s2-height-badge">Altura: 30 dp</span>
+              </label>
+              <div class="range-row">
+                <input type="range" id="s2-pad-range" min="4" max="24" value="6" oninput="syncPadFromSlider(this.value)">
+                <input type="number" id="s2-pad-num" class="num-input" min="4" max="24" value="6" aria-label="Valor numérico do padding" oninput="syncPadFromNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="s2-gap-range">
+                <span>2. Espaço entre botões (SizedBox) — evita toque acidental</span>
+                <span class="tag" id="s2-gap-badge">Espaço: 4 dp</span>
+              </label>
+              <div class="range-row">
+                <input type="range" id="s2-gap-range" min="2" max="28" value="4" oninput="syncGapFromSlider(this.value)">
+                <input type="number" id="s2-gap-num" class="num-input" min="2" max="28" value="4" aria-label="Valor numérico do espaçamento" oninput="syncGapFromNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">3. Alinhamento na coluna (MainAxisAlignment)</span>
+              <div class="btn-row">
+                <button type="button" class="btn btn--sm btn--active" id="s2-align-start" onclick="setStage2Align('start')">.start (Topo)</button>
+                <button type="button" class="btn btn--sm" id="s2-align-center" onclick="setStage2Align('center')">.center (Meio)</button>
+                <button type="button" class="btn btn--sm" id="s2-align-end" onclick="setStage2Align('end')">.end (Thumb Zone)</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">4. Esquema de Cores, Contraste e Daltonismo</span>
+              <div class="btn-row">
+                <button type="button" class="btn btn--sm btn--active" id="s2-pal-bad1" onclick="setStage2Palette('bad-yellow')">Branco no Amarelo</button>
+                <button type="button" class="btn btn--sm" id="s2-pal-bad2" onclick="setStage2Palette('bad-gray')">Cinza Claro no Branco</button>
+                <button type="button" class="btn btn--sm" id="s2-pal-blue" onclick="setStage2Palette('good-blue')">Azul Escuro + Branco</button>
+                <button type="button" class="btn btn--sm" id="s2-pal-dark" onclick="setStage2Palette('good-dark')">Preto + Amarelo</button>
+              </div>
+              <div class="btn-row" style="margin-top: var(--space-xs);">
+                <button type="button" class="btn btn--sm" id="s2-btn-cb" onclick="toggleColorblind()">
+                  <i data-lucide="eye" width="15" height="15" aria-hidden="true"></i>
+                  Simular Daltonismo
+                </button>
+                <button type="button" class="btn btn--sm" id="s2-btn-icon" onclick="toggleSupportIcon()">
+                  <i data-lucide="check-circle" width="15" height="15" aria-hidden="true"></i>
+                  Incluir Ícone de Apoio
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Dart snippet generated by controls -->
+          <div class="code-shell">
+            <div class="code-bar">
+              <span>Trecho atualizado ao vivo</span>
+              <span id="s2-contrast-label">Contraste: 1.4:1 (Insuficiente)</span>
+            </div>
+            <pre class="code-body" id="s2-live-code"></pre>
+          </div>
+        </div>
+
+        <!-- Right: Live Ergonomic Simulator & Checklist -->
+        <div class="phone-wrap">
+          <div class="phone-frame" aria-label="Simulador ergonômico da Etapa 2">
+            <div class="phone-notch"></div>
+            <div class="phone-screen" id="s2-phone-screen">
+              <div class="phone-statusbar">
+                <span>10:15</span>
+                <span>Simulação de Toque</span>
+              </div>
+              <div class="phone-appbar">
+                <span>Confirmar Matrícula</span>
+                <i data-lucide="shield-check" width="18" height="18" aria-hidden="true"></i>
+              </div>
+              <div class="phone-body" id="s2-phone-body" style="justify-content: flex-start;">
+                <div style="font-size:0.85rem; color:var(--phone-screen-muted); border:1px solid var(--outline-variant); padding:10px; background:var(--surface-container-low);">
+                  Confira seus dados antes de enviar.
+                </div>
+
+                <div id="s2-sim-btn-primary" style="display:flex; align-items:center; justify-content:center; gap:8px; font-family:var(--font-label); font-weight:700; font-size:0.85rem; text-transform:uppercase; border:2px solid var(--outline); padding:6px 14px;">
+                  <span id="s2-sim-icon-wrap" style="display:none;"><i data-lucide="check" width="16" height="16" aria-hidden="true"></i></span>
+                  <span>Confirmar envio</span>
+                </div>
+
+                <div id="s2-sim-spacer" style="height:4px;"></div>
+
+                <div id="s2-sim-btn-secondary" style="display:flex; align-items:center; justify-content:center; gap:8px; font-family:var(--font-label); font-weight:700; font-size:0.82rem; text-transform:uppercase; border:2px solid var(--outline); background:var(--surface-container-low); color:var(--on-surface); padding:6px 14px;">
+                  <span>Cancelar ação</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="block block--white stack" style="width:100%;">
+            <div class="btn-row" style="justify-content: space-between;">
+              <strong>Diagnóstico de Usabilidade (Indicador 2)</strong>
+              <span class="tag" id="s2-overall-badge">0/4 Critérios</span>
+            </div>
+            <div class="status-list" id="s2-checklist"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2B: Common Compiler & Runtime Bug Clinic -->
+      <div class="block stack">
+        <div class="btn-row" style="justify-content: space-between;">
+          <div>
+            <h3 class="subhead">Pronto-Socorro do Compilador (3 Erros Clássicos)</h3>
+            <p>Todo desenvolvedor encontra esses erros no laboratório. Aprenda a ler a pista que o Dart dá em vez de apagar tudo.</p>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn--sm btn--active" id="bug-tab-1" onclick="selectBug(1)">Bug 1: Parêntese/Vírgula</button>
+          <button type="button" class="btn btn--sm" id="bug-tab-2" onclick="selectBug(2)">Bug 2: Overflow no Teclado</button>
+          <button type="button" class="btn btn--sm" id="bug-tab-3" onclick="selectBug(3)">Bug 3: Cor Hex sem 0xFF</button>
+        </div>
+
+        <div class="workbench workbench--equal">
+          <div class="stack">
+            <div class="code-shell">
+              <div class="code-bar">
+                <span id="bug-file-title">erro_sintaxe.dart</span>
+                <span class="tag tag--error" id="bug-error-tag">Erro de compilação</span>
+              </div>
+              <pre class="code-body" id="bug-code-view"></pre>
+            </div>
+            <div class="block block--white stack" id="bug-question-box"></div>
+          </div>
+
+          <div class="phone-wrap">
+            <div class="phone-frame" aria-label="Simulador de erro de compilação ou runtime">
+              <div class="phone-notch"></div>
+              <div class="phone-screen" style="min-height:380px;">
+                <div class="phone-statusbar"><span>Debug Mode</span><span>Flutter Inspector</span></div>
+                <div class="phone-appbar" id="bug-phone-appbar"><span>Cadastro de Perfil</span></div>
+                <div class="phone-body" id="bug-phone-body" style="justify-content:space-between;">
+                  <div style="border:2px solid var(--outline); padding:10px; font-size:0.85rem;">Campo: Nome completo</div>
+                  <div style="border:2px solid var(--outline); padding:10px; font-size:0.85rem;">Campo: E-mail de contato</div>
+                  <div id="bug-phone-action" style="background:var(--tertiary); color:var(--on-tertiary); padding:12px; text-align:center; font-weight:700; font-size:0.85rem;">Salvar</div>
+                </div>
+                <div class="overflow-stripe" id="bug-overflow-bar">
+                  <span>BOTTOM OVERFLOWED BY 48 PIXELS</span>
+                </div>
+                <div class="virtual-keyboard" id="bug-keyboard">
+                  <div class="kb-row"><span class="kb-key">Q</span><span class="kb-key">W</span><span class="kb-key">E</span><span class="kb-key">R</span><span class="kb-key">T</span><span class="kb-key">Y</span><span class="kb-key">U</span><span class="kb-key">I</span><span class="kb-key">O</span><span class="kb-key">P</span></div>
+                  <div class="kb-row"><span class="kb-key">A</span><span class="kb-key">S</span><span class="kb-key">D</span><span class="kb-key">F</span><span class="kb-key">G</span><span class="kb-key">H</span><span class="kb-key">J</span><span class="kb-key">K</span><span class="kb-key">L</span></div>
+                  <div class="kb-row"><span class="kb-key">ESPAÇO</span><span class="kb-key">OK</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="btn-row" id="bug2-controls" style="display:none;">
+              <button type="button" class="btn btn--sm btn--primary" id="btn-sim-kb" onclick="toggleBugKeyboard()">Simular Teclado Virtual</button>
+              <button type="button" class="btn btn--sm btn--blue" id="btn-fix-scroll" onclick="toggleBugScrollFix()">Aplicar SingleChildScrollView</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Autoavaliação Formativa Etapa 2 -->
+      <div class="reflection-card">
+        <div class="btn-row" style="justify-content: space-between;">
+          <span class="kicker kicker--yellow" style="margin:0;">Parada Reflexiva · Autoavaliação Formativa (Etapa 2)</span>
+          <span class="tag" id="ref-status-2">Aguardando registro</span>
+        </div>
+        <p><strong>Você consegue justificar suas escolhas de espaçamento, contraste e correção de erros?</strong></p>
+        <div class="scale-row" role="group" aria-label="Nível de confiança na Etapa 2">
+          <button type="button" class="scale-btn" data-ref="2" data-val="Ainda confundo" onclick="setReflectionScale(2, 'Ainda confundo', this)">Ainda confundo</button>
+          <button type="button" class="scale-btn" data-ref="2" data-val="Ajusto com roteiro" onclick="setReflectionScale(2, 'Ajusto com roteiro', this)">Ajusto com roteiro</button>
+          <button type="button" class="scale-btn" data-ref="2" data-val="Justifico com clareza" onclick="setReflectionScale(2, 'Justifico com clareza', this)">Justifico com clareza</button>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="ref-note-2">Qual erro ou regra de usabilidade você vai observar com mais atenção daqui para frente?</label>
+          <input type="text" class="text-input" id="ref-note-2" placeholder="Ex: Sempre checar 48dp nos botões e usar SingleChildScrollView..." oninput="saveReflectionNote(2, this.value)">
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn--blue" onclick="completeStage(2)">
+            <i data-lucide="check-square" width="16" height="16" aria-hidden="true"></i>
+            Concluir Etapa 2 e seguir
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- ========================================================== -->
+    <!-- ETAPA 3: COMPLETE AS LACUNAS (PARSONS PROBLEM) -->
+    <!-- ========================================================== -->
+    <section id="etapa-3" class="section-open section-open--yellow">
+      <div>
+        <div class="kicker kicker--yellow">Etapa 03 · Complete as Lacunas (Parsons Problem)</div>
+        <h2 class="section-title">Monte o App "LinkTree de Bolso" encaixando as peças</h2>
+        <p>
+          Agora vamos unir os Indicadores 2 e 3 na prática. Um <strong>LinkTree de Bolso</strong> é um app
+          de cartão pessoal com foto/iniciais, apresentação curta, lista de links e botão principal de contato.
+          Primeiro, encaixe os 6 trechos que faltam no código Dart; depois, organize a ordem visual dos blocos.
+        </p>
+      </div>
+
+      <div class="workbench">
+        <div class="stack">
+          <!-- Piece Bank -->
+          <div class="block stack">
+            <div class="btn-row" style="justify-content: space-between;">
+              <strong>1. Banco de Peças Flutter (selecione uma peça e clique na lacuna)</strong>
+              <span class="tag tag--yellow" id="s3-selected-hint">Nenhuma peça selecionada</span>
+            </div>
+            <div class="chip-bank" id="s3-chip-bank"></div>
+            <div class="btn-row">
+              <button type="button" class="btn btn--primary btn--sm" onclick="verifyParsonsSlots()">
+                <i data-lucide="play" width="15" height="15" aria-hidden="true"></i>
+                Testar Encaixes
+              </button>
+              <button type="button" class="btn btn--sm" onclick="showParsonsHint()">
+                <i data-lucide="lightbulb" width="15" height="15" aria-hidden="true"></i>
+                Dica de Mediação
+              </button>
+              <button type="button" class="btn btn--sm" onclick="clearParsonsSlots()">Limpar Lacunas</button>
+            </div>
+            <div class="feedback-box" id="s3-slot-feedback" aria-live="polite"></div>
+          </div>
+
+          <!-- Code Template with 6 Interactive Slots -->
+          <div class="code-shell">
+            <div class="code-bar">
+              <span>linktree_bolso.dart</span>
+              <span id="s3-slots-count">0/6 lacunas preenchidas</span>
+            </div>
+            <div class="code-body" style="white-space: pre-wrap;">
+<span class="tok-kw">class</span> <span class="tok-w">LinkTreeBolsoPage</span> <span class="tok-kw">extends</span> <span class="tok-w">StatelessWidget</span> {
+  <span class="tok-kw">@override</span>
+  <span class="tok-w">Widget</span> build(<span class="tok-w">BuildContext</span> context) {
+    <span class="tok-kw">return</span> <button type="button" class="slot-btn" data-slot="0" onclick="placeInSlot(0)">[1] Estrutura da tela</button>(
+      appBar: <span class="tok-w">AppBar</span>(title: <span class="tok-w">Text</span>(<span class="tok-s">'Meu LinkTree'</span>)),
+      body: <span class="tok-w">SafeArea</span>(
+        child: <button type="button" class="slot-btn" data-slot="1" onclick="placeInSlot(1)">[2] Proteção de rolagem</button>(
+          padding: <button type="button" class="slot-btn" data-slot="2" onclick="placeInSlot(2)">[3] Margem externa</button>,
+          child: <span class="tok-w">Column</span>(
+            crossAxisAlignment: <button type="button" class="slot-btn" data-slot="3" onclick="placeInSlot(3)">[4] Esticar largura</button>,
+            children: [
+              <span class="tok-w">Text</span>(<span class="tok-s">'Dev Mobile em Formação'</span>),
+              <span class="tok-w">SizedBox</span>(height: <span class="tok-n">16</span>),
+              <span class="tok-w">ElevatedButton</span>.icon(
+                icon: <button type="button" class="slot-btn" data-slot="4" onclick="placeInSlot(4)">[5] Ícone acessível</button>,
+                label: <span class="tok-w">Text</span>(<span class="tok-s">'Portfólio GitHub'</span>),
+                style: <span class="tok-w">ElevatedButton</span>.styleFrom(
+                  minimumSize: <span class="tok-w">Size</span>.fromHeight(<span class="tok-n">52</span>),
+                ),
+                onPressed: () {},
+              ),
+              <span class="tok-w">SizedBox</span>(height: <span class="tok-n">24</span>),
+              <button type="button" class="slot-btn" data-slot="5" onclick="placeInSlot(5)">[6] Botão CTA principal</button>(
+                onPressed: () {},
+                child: <span class="tok-w">Text</span>(<span class="tok-s">'Falar comigo'</span>),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}</div>
+          </div>
+
+          <!-- 3B: Ordering blocks -->
+          <div class="block stack">
+            <div class="btn-row" style="justify-content: space-between;">
+              <strong>2. Ordene a sequência ergonômica da tela (de cima para baixo)</strong>
+              <span class="tag" id="s3-order-badge">Organizando</span>
+            </div>
+            <p style="font-size:0.9rem;">Use as setas para deixar a hierarquia coerente com o olhar do usuário e com a Thumb Zone.</p>
+            <div class="parsons-order-list" id="s3-order-list"></div>
+            <div class="btn-row">
+              <button type="button" class="btn btn--sm btn--primary" onclick="verifyParsonsOrder()">Validar Ordem Visual</button>
+            </div>
+            <div class="feedback-box" id="s3-order-feedback" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <!-- Right: Progressive LinkTree Preview -->
+        <div class="phone-wrap">
+          <div class="phone-frame" aria-label="Prévia progressiva do LinkTree de Bolso na Etapa 3">
+            <div class="phone-notch"></div>
+            <div class="phone-screen">
+              <div class="phone-statusbar"><span>11:02</span><span>Construção ao vivo</span></div>
+              <div class="phone-appbar" id="s3-pv-appbar" style="background:var(--surface-container-high); color:var(--on-surface-variant);">
+                <span id="s3-pv-title">[Aguardando Scaffold...]</span>
+              </div>
+              <div class="phone-body" id="s3-pv-body" style="justify-content:space-between;">
+                <div id="s3-pv-slots-render" class="stack" style="gap:10px;"></div>
+              </div>
+            </div>
+          </div>
+          <p class="label-text" style="text-align:center;">Cada lacuna correta desbloqueia a peça no aparelho acima.</p>
+        </div>
+      </div>
+
+      <!-- Autoavaliação Formativa Etapa 3 -->
+      <div class="reflection-card">
+        <div class="btn-row" style="justify-content: space-between;">
+          <span class="kicker kicker--yellow" style="margin:0;">Parada Reflexiva · Autoavaliação Formativa (Etapa 3)</span>
+          <span class="tag" id="ref-status-3">Aguardando registro</span>
+        </div>
+        <p><strong>Qual foi a sua facilidade ou desafio ao encaixar os widgets no esqueleto Dart?</strong></p>
+        <div class="scale-row" role="group" aria-label="Nível de confiança na Etapa 3">
+          <button type="button" class="scale-btn" data-ref="3" data-val="Precisei de dicas" onclick="setReflectionScale(3, 'Precisei de dicas', this)">Precisei de dicas</button>
+          <button type="button" class="scale-btn" data-ref="3" data-val="Encaixei bem" onclick="setReflectionScale(3, 'Encaixei bem', this)">Encaixei bem</button>
+          <button type="button" class="scale-btn" data-ref="3" data-val="Dominei a estrutura" onclick="setReflectionScale(3, 'Dominei a estrutura', this)">Dominei a estrutura</button>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="ref-note-3">Por que a ordem da árvore e o espaçamento importam nesse app?</label>
+          <input type="text" class="text-input" id="ref-note-3" placeholder="Ex: Porque o usuário precisa saber quem sou antes de clicar nos links..." oninput="saveReflectionNote(3, this.value)">
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn--blue" onclick="completeStage(3)">
+            <i data-lucide="check-square" width="16" height="16" aria-hidden="true"></i>
+            Concluir Etapa 3 e ir para entrega
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- ========================================================== -->
+    <!-- ETAPA 4: CONSTRUÇÃO AUTÔNOMA E ENTREGA -->
+    <!-- ========================================================== -->
+    <section id="etapa-4" class="section-open section-open--black">
+      <div>
+        <div class="kicker">Etapa 04 · Construção Autônoma e Entrega</div>
+        <h2 class="section-title">Personalize seu LinkTree de Bolso, valide e entregue</h2>
+        <p>
+          Agora o projeto ganha a sua identidade! Preencha seu perfil, escolha uma paleta acessível, teste
+          o aplicativo no simulador (inclusive alternando entre Celular e Tablet), revise ou edite o código
+          Dart completo gerado abaixo e passe pelo <strong>Inspetor de Coerência</strong> antes de baixar.
+        </p>
+      </div>
+
+      <div class="workbench">
+        <!-- Left: Autonomous Customization Form -->
+        <div class="block stack">
+          <h3 class="subhead">Roteiro de Customização Pessoal</h3>
+
+          <div class="field-group">
+            <label class="field-label" for="s4-name">Seu Nome ou Nome do Projeto</label>
+            <input type="text" class="text-input" id="s4-name" value="Alex Silva" oninput="updateStage4FromForm()">
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="s4-role">Subtítulo / Área de Foco</label>
+            <input type="text" class="text-input" id="s4-role" value="Desenvolvimento Mobile & Web" oninput="updateStage4FromForm()">
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="s4-bio">
+              <span>Bio Curta (Lei de Hick: direto ao ponto)</span>
+              <span class="tag" id="s4-bio-count">54/90</span>
+            </label>
+            <input type="text" class="text-input" id="s4-bio" maxlength="120" value="Crio interfaces acessíveis, rápidas e pensadas para o toque." oninput="updateStage4FromForm()">
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">Tema Visual (com verificação de contraste WCAG AA)</span>
+            <div class="btn-row">
+              <button type="button" class="btn btn--sm btn--active" id="s4-theme-cobalt" onclick="setStage4Theme('cobalt')">Azul Cobalto</button>
+              <button type="button" class="btn btn--sm" id="s4-theme-ink" onclick="setStage4Theme('ink')">Contraste Escuro</button>
+              <button type="button" class="btn btn--sm" id="s4-theme-forest" onclick="setStage4Theme('forest')">Verde Botânico</button>
+              <button type="button" class="btn btn--sm" id="s4-theme-terracotta" onclick="setStage4Theme('terracotta')">Terracota</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="s4-link1">Link 1 (Ex: GitHub / Repositório)</label>
+            <input type="text" class="text-input" id="s4-link1" value="Projetos no GitHub (@alexdev)" oninput="updateStage4FromForm()">
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="s4-link2">Link 2 (Ex: Portfólio / Currículo)</label>
+            <input type="text" class="text-input" id="s4-link2" value="Currículo & Certificações" oninput="updateStage4FromForm()">
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="s4-link3">Link 3 (Ex: Projeto Destaque)</label>
+            <input type="text" class="text-input" id="s4-link3" value="App Biblioteca Acessível (Flutter)" oninput="updateStage4FromForm()">
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="s4-cta">Botão Principal na Thumb Zone (CTA)</label>
+            <input type="text" class="text-input" id="s4-cta" value="Enviar mensagem de contato" oninput="updateStage4FromForm()">
+          </div>
+        </div>
+
+        <!-- Right: Interactive Final Simulator -->
+        <div class="phone-wrap">
+          <div class="btn-row">
+            <button type="button" class="btn btn--sm btn--active" id="s4-dev-phone" onclick="setStage4Device('phone')">
+              <i data-lucide="smartphone" width="15" height="15" aria-hidden="true"></i>
+              Celular
+            </button>
+            <button type="button" class="btn btn--sm" id="s4-dev-tablet" onclick="setStage4Device('tablet')">
+              <i data-lucide="tablet" width="15" height="15" aria-hidden="true"></i>
+              Tablet
+            </button>
+            <button type="button" class="btn btn--sm btn--primary" id="s4-tz-btn" onclick="toggleStage4ThumbZone()">
+              <i data-lucide="hand" width="15" height="15" aria-hidden="true"></i>
+              Thumb Zone
+            </button>
+          </div>
+
+          <div class="phone-frame" id="s4-phone-frame" aria-label="Simulador final interativo da Etapa 4">
+            <div class="phone-notch"></div>
+            <div class="phone-screen" id="s4-phone-screen">
+              <div class="phone-statusbar"><span>14:30</span><span>LinkTree · Build OK</span></div>
+
+              <div class="thumb-overlay" id="s4-tz-overlay" aria-hidden="true">
+                <div class="tz-band tz-hard"><span class="tz-badge tz-badge--hard">Zona Difícil</span></div>
+                <div class="tz-band tz-mid"><span class="tz-badge tz-badge--mid">Zona Média</span></div>
+                <div class="tz-band tz-good"><span class="tz-badge tz-badge--good">Thumb Zone Confortável</span></div>
+              </div>
+
+              <div class="phone-appbar" id="s4-pv-appbar">
+                <span>Meu Portfólio Mobile</span>
+                <i data-lucide="user-check" width="18" height="18" aria-hidden="true"></i>
+              </div>
+
+              <div class="phone-body" style="justify-content:space-between;">
+                <div class="stack" style="gap:10px; align-items:center; text-align:center;">
+                  <div id="s4-pv-avatar" style="width:62px; height:62px; border-radius:31px; border:3px solid var(--outline); display:flex; align-items:center; justify-content:center; font-family:var(--font-headline); font-weight:700; font-size:1.3rem;">AS</div>
+                  <div>
+                    <div id="s4-pv-name" style="font-family:var(--font-headline); font-weight:700; font-size:1.15rem;">Alex Silva</div>
+                    <div id="s4-pv-role" style="font-size:0.82rem; font-weight:600;">Desenvolvimento Mobile & Web</div>
+                  </div>
+                  <div id="s4-pv-bio" style="font-size:0.82rem; color:var(--phone-screen-muted); max-width:30ch;">Crio interfaces acessíveis, rápidas e pensadas para o toque.</div>
+                </div>
+
+                <div class="stack" style="gap:8px;">
+                  <button type="button" class="btn btn--sm" style="width:100%; min-height:48px; justify-content:flex-start;" onclick="triggerPhoneSnack('Link 1', 1)">
+                    <i data-lucide="code-2" width="16" height="16" aria-hidden="true"></i>
+                    <span id="s4-pv-link1">Projetos no GitHub (@alexdev)</span>
+                  </button>
+                  <button type="button" class="btn btn--sm" style="width:100%; min-height:48px; justify-content:flex-start;" onclick="triggerPhoneSnack('Link 2', 2)">
+                    <i data-lucide="file-text" width="16" height="16" aria-hidden="true"></i>
+                    <span id="s4-pv-link2">Currículo & Certificações</span>
+                  </button>
+                  <button type="button" class="btn btn--sm" style="width:100%; min-height:48px; justify-content:flex-start;" onclick="triggerPhoneSnack('Link 3', 3)">
+                    <i data-lucide="smartphone" width="16" height="16" aria-hidden="true"></i>
+                    <span id="s4-pv-link3">App Biblioteca Acessível (Flutter)</span>
+                  </button>
+                </div>
+
+                <button type="button" id="s4-pv-cta-btn" class="btn" style="width:100%; min-height:52px;" onclick="triggerPhoneSnack('CTA', 0)">
+                  <i data-lucide="send" width="16" height="16" aria-hidden="true"></i>
+                  <span id="s4-pv-cta">Enviar mensagem de contato</span>
+                </button>
+              </div>
+
+              <div class="phone-snackbar" id="s4-snackbar" aria-live="polite"></div>
+            </div>
+          </div>
+          <p class="label-text" style="text-align:center;">Clique nos botões dentro do celular para testar o feedback de interação.</p>
+        </div>
+      </div>
+
+      <!-- Full Code Editor + Coherence Validator -->
+      <div class="block stack">
+        <div class="btn-row" style="justify-content: space-between;">
+          <div>
+            <h3 class="subhead">Revisão do Código Completo (<code>main.dart</code>)</h3>
+            <p style="font-size:0.92rem;">Revise a indentação, confira as boas práticas do Indicador 3 e, se quiser, ative a edição manual para fazer ajustes diretos no código.</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn--sm" id="btn-toggle-manual" onclick="toggleManualCodeEdit()">
+              <i data-lucide="edit-3" width="15" height="15" aria-hidden="true"></i>
+              Editar Código Manualmente
+            </button>
+            <button type="button" class="btn btn--sm" onclick="syncCodeFromForm()">Restaurar do Formulário</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="s4-code-editor">
+            <span>Código Flutter pronto para colar no seu projeto</span>
+            <span class="tag" id="s4-edit-mode-badge">Sincronizado</span>
+          </label>
+          <textarea id="s4-code-editor" class="code-textarea" readonly oninput="onManualCodeInput()"></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn--primary" onclick="runCoherenceCheck()">
+            <i data-lucide="shield-check" width="16" height="16" aria-hidden="true"></i>
+            Testar Coerência (Indicadores 2 e 3)
+          </button>
+          <button type="button" class="btn btn--blue" onclick="copyFinalCode()">
+            <i data-lucide="copy" width="16" height="16" aria-hidden="true"></i>
+            Copiar main.dart
+          </button>
+          <button type="button" class="btn" onclick="downloadDartFile()">
+            <i data-lucide="download" width="16" height="16" aria-hidden="true"></i>
+            Baixar main.dart
+          </button>
+          <button type="button" class="btn" onclick="downloadDeliveryPackage()">
+            <i data-lucide="file-check" width="16" height="16" aria-hidden="true"></i>
+            Baixar Relatório de Entrega (.txt)
+          </button>
+        </div>
+
+        <div class="feedback-box" id="s4-action-msg" aria-live="polite"></div>
+
+        <!-- Coherence Audit Report -->
+        <div class="block block--white stack" id="s4-coherence-report" style="display:none;" aria-live="polite"></div>
+      </div>
+
+      <!-- Final Formative Self-Assessment & Delivery -->
+      <div class="reflection-card">
+        <div class="btn-row" style="justify-content: space-between;">
+          <span class="kicker kicker--yellow" style="margin:0;">Autoavaliação Final · Síntese de Competências e Entrega</span>
+          <span class="tag" id="ref-status-4">Aguardando conclusão</span>
+        </div>
+
+        <div class="workbench workbench--equal">
+          <div class="stack">
+            <p><strong>Indicador 2 — Desenvolvo layouts com usabilidade, contraste e ergonomia (Fitts, Hick, Thumb Zones):</strong></p>
+            <div class="scale-row" role="group" aria-label="Autoavaliação Indicador 2">
+              <button type="button" class="scale-btn" data-ind="ind2" data-val="Ainda em construção" onclick="setFinalIndicator('ind2', 'Ainda em construção', this)">Ainda em construção</button>
+              <button type="button" class="scale-btn" data-ind="ind2" data-val="Atendo com apoio" onclick="setFinalIndicator('ind2', 'Atendo com apoio', this)">Atendo com apoio</button>
+              <button type="button" class="scale-btn" data-ind="ind2" data-val="Atendo com autonomia" onclick="setFinalIndicator('ind2', 'Atendo com autonomia', this)">Atendo com autonomia</button>
+            </div>
+
+            <p style="margin-top:var(--space-sm);"><strong>Indicador 3 — Elaboro código Flutter organizado, legível e sem erros de sintaxe:</strong></p>
+            <div class="scale-row" role="group" aria-label="Autoavaliação Indicador 3">
+              <button type="button" class="scale-btn" data-ind="ind3" data-val="Ainda em construção" onclick="setFinalIndicator('ind3', 'Ainda em construção', this)">Ainda em construção</button>
+              <button type="button" class="scale-btn" data-ind="ind3" data-val="Atendo com apoio" onclick="setFinalIndicator('ind3', 'Atendo com apoio', this)">Atendo com apoio</button>
+              <button type="button" class="scale-btn" data-ind="ind3" data-val="Atendo com autonomia" onclick="setFinalIndicator('ind3', 'Atendo com autonomia', this)">Atendo com autonomia</button>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="field-group">
+              <label class="field-label" for="ref-note-4">Síntese pessoal: qual foi a sua maior conquista nesta oficina?</label>
+              <textarea class="textarea-input" id="ref-note-4" placeholder="Escreva em poucas palavras o que destravou no seu aprendizado..." oninput="saveReflectionNote(4, this.value)"></textarea>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn--blue" onclick="completeStage(4)">
+                <i data-lucide="award" width="16" height="16" aria-hidden="true"></i>
+                Finalizar Oficina e Registrar Entrega
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER SOURCES -->
+    <footer style="border-top: var(--border-thick); padding-top: var(--space-lg); padding-bottom: var(--space-xl); color: var(--on-surface-variant); font-size: 0.875rem;">
+      <p>
+        <strong>Base técnica e pedagógica desta oficina:</strong> Princípios de usabilidade mobile (Lei de Fitts,
+        Lei de Hick, Thumb Zones e heurísticas de interface), critérios de acessibilidade WCAG AA (contraste e apoio
+        visual para daltonismo), arquitetura de widgets declarativos em Dart/Flutter e avaliação formativa centrada
+        no desenvolvimento de competências.
+      </p>
+    </footer>
+
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    /* ================================================================
+       STATE & PERSISTENCE
+    ================================================================ */
+    const DEFAULT_STATE = {
+      completedStages: [false, false, false, false],
+      reflections: {
+        1: { scale: ``, note: `` },
+        2: { scale: ``, note: `` },
+        3: { scale: ``, note: `` },
+        4: { scale: ``, note: ``, ind2: ``, ind3: `` }
+      },
+      stage1: {
+        selectedWidget: `scaffold`,
+        viewMode: `code`,
+        showThumbZone: false,
+        quiz: {}
+      },
+      stage2: {
+        padding: 6,
+        gap: 4,
+        align: `start`,
+        palette: `bad-yellow`,
+        colorblind: false,
+        supportIcon: false,
+        activeBug: 1,
+        bugKeyboardOpen: false,
+        bugScrollFixed: false,
+        bugsAnswered: {}
+      },
+      stage3: {
+        slots: [null, null, null, null, null, null],
+        selectedChip: null,
+        orderIds: [`b4`, `b2`, `b3`, `b1`],
+        slotsVerified: false,
+        orderVerified: false
+      },
+      stage4: {
+        name: `Alex Silva`,
+        role: `Desenvolvimento Mobile & Web`,
+        bio: `Crio interfaces acessíveis, rápidas e pensadas para o toque.`,
+        theme: `cobalt`,
+        link1: `Projetos no GitHub (@alexdev)`,
+        link2: `Currículo & Certificações`,
+        link3: `App Biblioteca Acessível (Flutter)`,
+        cta: `Enviar mensagem de contato`,
+        device: `phone`,
+        showThumbZone: false,
+        manualMode: false,
+        manualCode: ``
+      }
+    };
+
+    let appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let persistTimer = null;
+
+    function cloneDefaults() {
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    async function persistState() {
+      if (persistTimer) clearTimeout(persistTimer);
+      persistTimer = setTimeout(async function () {
+        try {
+          if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+            await window.notebookAppApi.setAppState(appState);
+          }
+        } catch (err) {
+          /* Silently ignore in preview without host */
+        }
+      }, 150);
+    }
+
+    /* ================================================================
+       GLOBAL PROGRESS & RESET
+    ================================================================ */
+    function updateProgressUI() {
+      let doneCount = 0;
+      for (let i = 0; i < 4; i++) {
+        const isDone = Boolean(appState.completedStages[i]);
+        if (isDone) doneCount++;
+        const card = document.getElementById(`nav-card-` + (i + 1));
+        const badge = document.getElementById(`badge-stage-` + (i + 1));
+        if (card) {
+          if (isDone) card.classList.add(`is-done`);
+          else card.classList.remove(`is-done`);
+        }
+        if (badge) {
+          badge.textContent = isDone ? `Concluída` : `Pendente`;
+          badge.className = isDone ? `tag tag--green` : `tag`;
+        }
+      }
+
+      const summary = document.getElementById(`progress-summary`);
+      if (summary) summary.textContent = doneCount + ` de 4 etapas registradas`;
+
+      const fill = document.getElementById(`progress-bar-fill`);
+      if (fill) fill.style.width = ((doneCount / 4) * 100) + `%`;
+
+      const barWrap = document.getElementById(`progress-bar-wrap`);
+      if (barWrap) barWrap.setAttribute(`aria-valuenow`, String(doneCount));
+
+      // Reflection statuses
+      for (let s = 1; s <= 4; s++) {
+        const ref = appState.reflections[s] || {};
+        const stEl = document.getElementById(`ref-status-` + s);
+        if (stEl) {
+          if (appState.completedStages[s - 1]) {
+            stEl.textContent = `Etapa registrada`;
+            stEl.className = `tag tag--green`;
+          } else if (ref.scale || ref.ind2 || (ref.note && ref.note.trim().length > 0)) {
+            stEl.textContent = `Rascunho salvo`;
+            stEl.className = `tag tag--yellow`;
+          } else {
+            stEl.textContent = `Aguardando registro`;
+            stEl.className = `tag`;
+          }
+        }
+      }
+    }
+
+    function completeStage(stageNum) {
+      appState.completedStages[stageNum - 1] = true;
+      updateProgressUI();
+      persistState();
+      if (stageNum < 4) {
+        const nextEl = document.getElementById(`etapa-` + (stageNum + 1));
+        if (nextEl) nextEl.scrollIntoView({ behavior: `smooth`, block: `start` });
+      }
+    }
+
+    function setReflectionScale(stageNum, val, btnEl) {
+      if (!appState.reflections[stageNum]) appState.reflections[stageNum] = {};
+      appState.reflections[stageNum].scale = val;
+      const buttons = document.querySelectorAll(`.scale-btn[data-ref="` + stageNum + `"]`);
+      buttons.forEach(function (b) {
+        b.classList.remove(`is-picked`);
+      });
+      if (btnEl) btnEl.classList.add(`is-picked`);
+      updateProgressUI();
+      persistState();
+    }
+
+    function setFinalIndicator(key, val, btnEl) {
+      appState.reflections[4][key] = val;
+      const buttons = document.querySelectorAll(`.scale-btn[data-ind="` + key + `"]`);
+      buttons.forEach(function (b) {
+        b.classList.remove(`is-picked`);
+      });
+      if (btnEl) btnEl.classList.add(`is-picked`);
+      updateProgressUI();
+      persistState();
+    }
+
+    function saveReflectionNote(stageNum, text) {
+      if (!appState.reflections[stageNum]) appState.reflections[stageNum] = {};
+      appState.reflections[stageNum].note = text;
+      updateProgressUI();
+      persistState();
+    }
+
+    function handleResetAll(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Confirmar reinício?`;
+        setTimeout(function () {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.innerHTML = `<i data-lucide="rotate-ccw" width="15" height="15" aria-hidden="true"></i> Reiniciar oficina`;
+            refreshIcons();
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.innerHTML = `<i data-lucide="rotate-ccw" width="15" height="15" aria-hidden="true"></i> Reiniciar oficina`;
+      appState = cloneDefaults();
+      applyAllStateToUI();
+      persistState();
+      refreshIcons();
+    }
+
+    /* ================================================================
+       STAGE 1: X-RAY & WIDGET ANATOMY
+    ================================================================ */
+    const WIDGET_DOCS = {
+      scaffold: {
+        badge: `Widget: Scaffold`,
+        ind: `Indicador 3 · Estrutura Base`,
+        title: `O esqueleto completo da tela`,
+        desc: `Pense no Scaffold como a folha preparada do seu aplicativo: ele reserva um espaço para o cabeçalho (appBar:) e um espaço para o conteúdo principal (body:). Sem ele, os textos ficam soltos sem fundo padrão.`,
+        tip: `Dica sem medo: appBar: e body: são "gavetas" nomeadas dentro do Scaffold.`
+      },
+      appbar: {
+        badge: `Widget: AppBar`,
+        ind: `Indicador 2 · Navegação e Contexto`,
+        title: `Responde à pergunta "Onde estou?"`,
+        desc: `Fica na parte superior do celular (zona difícil de tocar, mas ótima para ler). Serve para situar a pessoa usuária sobre qual tela ela abriu, sem exigir que ela estique o polegar até lá.`,
+        tip: `Dica de leitura: title: recebe outro widget dentro dele, geralmente um Text(...).`
+      },
+      scroll: {
+        badge: `Widget: SafeArea + Scroll`,
+        ind: `Indicador 2 · Responsividade`,
+        title: `Protege contra câmera e teclado virtual`,
+        desc: `O SafeArea evita que o texto bata na câmera frontal (notch). Já o SingleChildScrollView permite rolar a tela em celulares menores ou quando o teclado virtual sobe — evitando o temido erro amarelo de overflow.`,
+        tip: `Regra de ouro: telas com formulários ou vários blocos quase sempre precisam de rolagem.`
+      },
+      column: {
+        badge: `Widget: Padding + Column`,
+        ind: `Indicador 3 · Organização Vertical`,
+        title: `Empilha vários widgets de cima para baixo`,
+        desc: `Enquanto a maioria dos widgets aceita só 1 filho (child:), a Column aceita uma lista de filhos (children: [ ... ]). O Padding em volta garante que nada fique colado na borda da tela.`,
+        tip: `Atenção aos colchetes: children sempre abre com [ e fecha com ] antes do parêntese da Column.`
+      },
+      container: {
+        badge: `Widget: Container`,
+        ind: `Indicador 2 · Comunicação Visual`,
+        title: `Uma caixa estilizada para destacar blocos`,
+        desc: `O Container funciona como uma moldura: você pode dar cor de fundo (color:), margem interna (padding:) e bordas. Aqui ele cria um cartão visual de destaque para a mensagem principal.`,
+        tip: `Boas práticas: garanta contraste alto entre a cor do Container e a cor do Text dentro dele.`
+      },
+      text: {
+        badge: `Widget: SizedBox + Text`,
+        ind: `Indicador 2 · Clareza (Lei de Hick)`,
+        title: `Respiro visual e instrução objetiva`,
+        desc: `O SizedBox(height: 16) cria um espaço vazio entre os elementos para a tela respirar. O Text traz uma frase curta e acionável, evitando excesso de informações (Lei de Hick).`,
+        tip: `Menos é mais: prefira 1 frase clara a 3 parágrafos apertados na tela pequena.`
+      },
+      button: {
+        badge: `Widget: ElevatedButton`,
+        ind: `Indicador 2 · Lei de Fitts e Thumb Zone`,
+        title: `A ação principal ao alcance do polegar`,
+        desc: `Ele responde à pergunta "O que fazer a seguir?". Fica posicionado na área inferior (Thumb Zone) e usa padding generoso para criar uma área de toque confortável (Lei de Fitts).`,
+        tip: `Repare no onPressed: () {} — as chaves vazias aguardam a ação que o botão vai disparar.`
+      }
+    };
+
+    function selectWidget(key) {
+      appState.stage1.selectedWidget = key;
+      const doc = WIDGET_DOCS[key] || WIDGET_DOCS.scaffold;
+
+      document.querySelectorAll(`#s1-code-nodes .code-node`).forEach(function (el) {
+        if (el.dataset.widget === key) el.classList.add(`is-selected`);
+        else el.classList.remove(`is-selected`);
+      });
+      document.querySelectorAll(`#s1-tree-panel .tree-item`).forEach(function (el) {
+        if (el.dataset.tree === key) el.classList.add(`is-selected`);
+        else el.classList.remove(`is-selected`);
+      });
+      document.querySelectorAll(`#s1-phone-screen .phone-element`).forEach(function (el) {
+        if (el.dataset.phoneW === key) el.classList.add(`is-highlighted`);
+        else el.classList.remove(`is-highlighted`);
+      });
+
+      const b = document.getElementById(`insp-badge`);
+      const i = document.getElementById(`insp-ind`);
+      const t = document.getElementById(`insp-title`);
+      const d = document.getElementById(`insp-desc`);
+      const tip = document.getElementById(`insp-tip`);
+      if (b) b.textContent = doc.badge;
+      if (i) i.textContent = doc.ind;
+      if (t) t.textContent = doc.title;
+      if (d) d.textContent = doc.desc;
+      if (tip) tip.textContent = doc.tip;
+
+      persistState();
+    }
+
+    function toggleStage1View(mode) {
+      appState.stage1.viewMode = mode;
+      const codeP = document.getElementById(`s1-code-panel`);
+      const treeP = document.getElementById(`s1-tree-panel`);
+      const btnCode = document.getElementById(`btn-view-code`);
+      const btnTree = document.getElementById(`btn-view-tree`);
+      if (codeP && treeP) {
+        codeP.style.display = mode === `code` ? `block` : `none`;
+        treeP.style.display = mode === `tree` ? `block` : `none`;
+      }
+      if (btnCode && btnTree) {
+        btnCode.classList.toggle(`btn--active`, mode === `code`);
+        btnTree.classList.toggle(`btn--active`, mode === `tree`);
+      }
+      persistState();
+    }
+
+    function toggleThumbZone1() {
+      appState.stage1.showThumbZone = !appState.stage1.showThumbZone;
+      const ov = document.getElementById(`s1-tz-overlay`);
+      const btn = document.getElementById(`btn-toggle-tz1`);
+      if (ov) ov.classList.toggle(`is-visible`, appState.stage1.showThumbZone);
+      if (btn) btn.classList.toggle(`btn--active`, appState.stage1.showThumbZone);
+      persistState();
+    }
+
+    function answerQuiz(qid, isCorrect, message) {
+      appState.stage1.quiz[qid] = { isCorrect: isCorrect, message: message };
+      const fb = document.getElementById(`fb-` + qid);
+      if (fb) {
+        fb.textContent = message;
+        fb.className = `feedback-box is-visible ` + (isCorrect ? `is-ok` : `is-warn`);
+      }
+      persistState();
+    }
+
+    /* ================================================================
+       STAGE 2: GUIDED MODIFICATION & BUG CLINIC
+    ================================================================ */
+    const PALETTES_S2 = {
+      'bad-yellow': {
+        label: `Branco no Amarelo`,
+        bg: `#ffcc00`,
+        fg: `#ffffff`,
+        ratio: `1.4:1`,
+        pass: false,
+        hexBg: `0xFFFFCC00`,
+        hexFg: `0xFFFFFFFF`
+      },
+      'bad-gray': {
+        label: `Cinza Claro no Branco`,
+        bg: `#f2ede5`,
+        fg: `#a39e93`,
+        ratio: `2.2:1`,
+        pass: false,
+        hexBg: `0xFFF2EDE5`,
+        hexFg: `0xFFA39E93`
+      },
+      'good-blue': {
+        label: `Azul Escuro + Branco`,
+        bg: `#0055ff`,
+        fg: `#ffffff`,
+        ratio: `5.6:1`,
+        pass: true,
+        hexBg: `0xFF0055FF`,
+        hexFg: `0xFFFFFFFF`
+      },
+      'good-dark': {
+        label: `Preto + Amarelo`,
+        bg: `#ffcc00`,
+        fg: `#1a1a1a`,
+        ratio: `11.5:1`,
+        pass: true,
+        hexBg: `0xFFFFCC00`,
+        hexFg: `0xFF1A1A1A`
+      }
+    };
+
+    function syncPadFromSlider(val) {
+      const n = Math.max(4, Math.min(24, Number(val) || 4));
+      appState.stage2.padding = n;
+      const numEl = document.getElementById(`s2-pad-num`);
+      if (numEl) numEl.value = n;
+      renderStage2();
+      persistState();
+    }
+
+    function syncPadFromNumber(val) {
+      const n = Math.max(4, Math.min(24, Number(val) || 4));
+      appState.stage2.padding = n;
+      const slEl = document.getElementById(`s2-pad-range`);
+      if (slEl) slEl.value = n;
+      renderStage2();
+      persistState();
+    }
+
+    function syncGapFromSlider(val) {
+      const n = Math.max(2, Math.min(28, Number(val) || 2));
+      appState.stage2.gap = n;
+      const numEl = document.getElementById(`s2-gap-num`);
+      if (numEl) numEl.value = n;
+      renderStage2();
+      persistState();
+    }
+
+    function syncGapFromNumber(val) {
+      const n = Math.max(2, Math.min(28, Number(val) || 2));
+      appState.stage2.gap = n;
+      const slEl = document.getElementById(`s2-gap-range`);
+      if (slEl) slEl.value = n;
+      renderStage2();
+      persistState();
+    }
+
+    function setStage2Align(align) {
+      appState.stage2.align = align;
+      renderStage2();
+      persistState();
+    }
+
+    function setStage2Palette(palKey) {
+      appState.stage2.palette = palKey;
+      renderStage2();
+      persistState();
+    }
+
+    function toggleColorblind() {
+      appState.stage2.colorblind = !appState.stage2.colorblind;
+      renderStage2();
+      persistState();
+    }
+
+    function toggleSupportIcon() {
+      appState.stage2.supportIcon = !appState.stage2.supportIcon;
+      renderStage2();
+      persistState();
+    }
+
+    function renderStage2() {
+      const s2 = appState.stage2;
+      const pal = PALETTES_S2[s2.palette] || PALETTES_S2['bad-yellow'];
+      const approxHeight = 18 + (s2.padding * 2);
+
+      // Update badges and buttons
+      const hb = document.getElementById(`s2-height-badge`);
+      if (hb) {
+        hb.textContent = `Altura: ` + approxHeight + ` dp`;
+        hb.className = approxHeight >= 48 ? `tag tag--green` : `tag tag--error`;
+      }
+      const gb = document.getElementById(`s2-gap-badge`);
+      if (gb) {
+        gb.textContent = `Espaço: ` + s2.gap + ` dp`;
+        gb.className = s2.gap >= 12 ? `tag tag--green` : `tag tag--error`;
+      }
+
+      [`start`, `center`, `end`].forEach(function (a) {
+        const btn = document.getElementById(`s2-align-` + a);
+        if (btn) btn.classList.toggle(`btn--active`, s2.align === a);
+      });
+
+      const palMap = {
+        'bad-yellow': `s2-pal-bad1`,
+        'bad-gray': `s2-pal-bad2`,
+        'good-blue': `s2-pal-blue`,
+        'good-dark': `s2-pal-dark`
+      };
+      Object.keys(palMap).forEach(function (k) {
+        const b = document.getElementById(palMap[k]);
+        if (b) b.classList.toggle(`btn--active`, s2.palette === k);
+      });
+
+      const cbBtn = document.getElementById(`s2-btn-cb`);
+      if (cbBtn) cbBtn.classList.toggle(`btn--active`, s2.colorblind);
+      const icBtn = document.getElementById(`s2-btn-icon`);
+      if (icBtn) icBtn.classList.toggle(`btn--active`, s2.supportIcon);
+
+      // Update Phone Simulator
+      const screen = document.getElementById(`s2-phone-screen`);
+      if (screen) screen.classList.toggle(`is-colorblind`, s2.colorblind);
+
+      const body = document.getElementById(`s2-phone-body`);
+      if (body) {
+        body.style.justifyContent = s2.align === `start` ? `flex-start` : (s2.align === `center` ? `center` : `flex-end`);
+      }
+
+      const pBtn = document.getElementById(`s2-sim-btn-primary`);
+      if (pBtn) {
+        pBtn.style.backgroundColor = pal.bg;
+        pBtn.style.color = pal.fg;
+        pBtn.style.padding = s2.padding + `px 14px`;
+      }
+      const sBtn = document.getElementById(`s2-sim-btn-secondary`);
+      if (sBtn) {
+        sBtn.style.padding = Math.max(8, s2.padding - 2) + `px 14px`;
+      }
+      const spacer = document.getElementById(`s2-sim-spacer`);
+      if (spacer) spacer.style.height = s2.gap + `px`;
+
+      const iconWrap = document.getElementById(`s2-sim-icon-wrap`);
+      if (iconWrap) iconWrap.style.display = s2.supportIcon ? `inline-flex` : `none`;
+
+      // Update Contrast label & Code snippet
+      const cLabel = document.getElementById(`s2-contrast-label`);
+      if (cLabel) cLabel.textContent = `Contraste: ` + pal.ratio + (pal.pass ? ` (Aprovado AA)` : ` (Baixo)`);
+
+      const alignDart = s2.align === `start` ? `MainAxisAlignment.start` : (s2.align === `center` ? `MainAxisAlignment.center` : `MainAxisAlignment.end`);
+      const iconDart = s2.supportIcon ? `ElevatedButton.icon(\n  icon: Icon(Icons.check_circle),\n  label: Text('Confirmar envio'),` : `ElevatedButton(\n  child: Text('Confirmar envio'),`;
+      const liveCode = document.getElementById(`s2-live-code`);
+      if (liveCode) {
+        liveCode.textContent =
+`Column(
+  mainAxisAlignment: ${alignDart},
+  crossAxisAlignment: CrossAxisAlignment.stretch,
+  children: [
+    ${iconDart}
+      style: ElevatedButton.styleFrom(
+        backgroundColor: Color(${pal.hexBg}),
+        foregroundColor: Color(${pal.hexFg}),
+        padding: EdgeInsets.symmetric(vertical: ${s2.padding}),
+      ),
+      onPressed: () {},
+    ),
+    SizedBox(height: ${s2.gap}), // Evita toque acidental
+    OutlinedButton(onPressed: () {}, child: Text('Cancelar')),
+  ],
+)`;
+      }
+
+      // Checklist evaluation
+      const checks = [
+        { ok: approxHeight >= 48, text: `Lei de Fitts (altura >= 48 dp)`, val: approxHeight + ` dp` },
+        { ok: s2.gap >= 12, text: `Espaçamento anti-erro (>= 12 dp)`, val: s2.gap + ` dp` },
+        { ok: pal.pass, text: `Contraste acessível (WCAG >= 4.5:1)`, val: pal.ratio },
+        { ok: s2.align === `end`, text: `Ação na Thumb Zone inferior (.end)`, val: s2.align }
+      ];
+      let passed = 0;
+      const listEl = document.getElementById(`s2-checklist`);
+      if (listEl) {
+        listEl.innerHTML = checks.map(function (c) {
+          if (c.ok) passed++;
+          const tagCls = c.ok ? `tag tag--green` : `tag tag--error`;
+          const st = c.ok ? `OK` : `Ajustar`;
+          return `<div class="status-row"><span>` + c.text + `</span><span class="` + tagCls + `">` + st + ` (` + c.val + `)</span></div>`;
+        }).join(``);
+      }
+      const ob = document.getElementById(`s2-overall-badge`);
+      if (ob) {
+        ob.textContent = passed + `/4 Critérios`;
+        ob.className = passed === 4 ? `tag tag--green` : `tag tag--yellow`;
+      }
+    }
+
+    const BUGS_DATA = {
+      1: {
+        file: `erro_sintaxe.dart`,
+        tag: `Expected ')' before this`,
+        code:
+`Column(
+  children: [
+    Text('Bem-vindo ao app'),
+    SizedBox(height: 16),
+    ElevatedButton(
+      onPressed: () {},
+      child: Text('Entrar')   // <-- Faltou fechar o ElevatedButton!
+  ],
+)`,
+        question: `Por que o Dart recusou compilar a linha do colchete ]?`,
+        options: [
+          { ok: false, text: `Porque o Text('Entrar') não aceita aspas simples.`, fb: `Aspas simples são o padrão recomendado em Dart. Olhe o nível de indentação dos parênteses!` },
+          { ok: true, text: `Porque faltou o parêntese ) e a vírgula fechando o ElevatedButton antes de fechar a lista ].`, fb: `Na mosca! Em Flutter, cada widget que abre ( precisa fechar ). Usar vírgulas no final de cada linha ajuda o formatador automático a alinhar os pares.` }
+        ]
+      },
+      2: {
+        file: `erro_overflow.dart`,
+        tag: `RenderFlex overflowed`,
+        code:
+`Scaffold(
+  body: Padding(
+    padding: EdgeInsets.all(20),
+    child: Column(  // <-- Sem rolagem! Quando o teclado abre, estoura a tela
+      children: [
+        TextField(decoration: InputDecoration(labelText: 'Nome')),
+        TextField(decoration: InputDecoration(labelText: 'E-mail')),
+        ElevatedButton(onPressed: () {}, child: Text('Salvar')),
+      ],
+    ),
+  ),
+)`,
+        question: `Teste o teclado virtual no simulador ao lado. Qual widget resolve o estouro de pixels?`,
+        options: [
+          { ok: true, text: `Envolver a Column com SingleChildScrollView para permitir rolagem.`, fb: `Correto! O SingleChildScrollView cria uma área rolável para o conteúdo não ser esmagado pelo teclado virtual.` },
+          { ok: false, text: `Trocar a cor de fundo do Scaffold para amarelo.`, fb: `Mudar a cor não cria espaço na tela; o erro amarelo-e-preto significa falta de espaço vertical.` }
+        ]
+      },
+      3: {
+        file: `erro_cor_hex.dart`,
+        tag: `Cor invisível na tela`,
+        code:
+`Container(
+  color: Color(0x0055FF), // <-- Faltou o canal de opacidade FF!
+  padding: EdgeInsets.all(16),
+  child: Text('Cartão de aviso'),
+)`,
+        question: `Por que Color(0x0055FF) deixou o Container transparente no Flutter?`,
+        options: [
+          { ok: false, text: `Porque Flutter não aceita letras maiúsculas em código hexadecimal.`, fb: `Flutter aceita maiúsculas e minúsculas normalmente. O segredo está nos 2 primeiros dígitos após 0x.` },
+          { ok: true, text: `Porque os dois primeiros dígitos (00) indicam 0% de opacidade; o correto é 0xFF0055FF.`, fb: `Perfeito! Em Flutter a cor é ARGB (Alpha + Red + Green + Blue). 0xFF significa 100% opaco e visível.` }
+        ]
+      }
+    };
+
+    function selectBug(num) {
+      appState.stage2.activeBug = num;
+      [1, 2, 3].forEach(function (i) {
+        const tb = document.getElementById(`bug-tab-` + i);
+        if (tb) tb.classList.toggle(`btn--active`, i === num);
+      });
+      renderBugClinic();
+      persistState();
+    }
+
+    function renderBugClinic() {
+      const num = appState.stage2.activeBug;
+      const data = BUGS_DATA[num] || BUGS_DATA[1];
+      const fileEl = document.getElementById(`bug-file-title`);
+      const tagEl = document.getElementById(`bug-error-tag`);
+      const codeEl = document.getElementById(`bug-code-view`);
+      const qBox = document.getElementById(`bug-question-box`);
+      const b2Ctrl = document.getElementById(`bug2-controls`);
+
+      if (fileEl) fileEl.textContent = data.file;
+      if (tagEl) tagEl.textContent = data.tag;
+      if (codeEl) codeEl.textContent = data.code;
+      if (b2Ctrl) b2Ctrl.style.display = num === 2 ? `flex` : `none`;
+
+      if (qBox) {
+        const optsHtml = data.options.map(function (opt, idx) {
+          return `<button type="button" class="choice-btn" onclick="answerBug(${num}, ${idx})">${opt.text}</button>`;
+        }).join(``);
+        const saved = appState.stage2.bugsAnswered[num];
+        const fbHtml = saved ? `<div class="feedback-box is-visible ${saved.ok ? `is-ok` : `is-warn`}">${saved.fb}</div>` : `<div class="feedback-box" id="bug-fb-${num}"></div>`;
+        qBox.innerHTML = `<p><strong>${data.question}</strong></p>${optsHtml}${fbHtml}`;
+      }
+
+      // Phone bug visual
+      const kb = document.getElementById(`bug-keyboard`);
+      const ov = document.getElementById(`bug-overflow-bar`);
+      const pBody = document.getElementById(`bug-phone-body`);
+      const pAction = document.getElementById(`bug-phone-action`);
+      if (num === 2) {
+        const open = appState.stage2.bugKeyboardOpen;
+        const fixed = appState.stage2.bugScrollFixed;
+        if (kb) kb.classList.toggle(`is-open`, open);
+        if (ov) ov.classList.toggle(`is-visible`, open && !fixed);
+        if (pBody) pBody.style.overflowY = fixed ? `auto` : `hidden`;
+        if (pAction) pAction.style.background = `var(--tertiary)`;
+      } else {
+        if (kb) kb.classList.remove(`is-open`);
+        if (ov) ov.classList.remove(`is-visible`);
+        if (pAction) {
+          pAction.style.background = num === 3 ? `transparent` : `var(--tertiary)`;
+          pAction.style.color = num === 3 ? `var(--on-surface)` : `var(--on-tertiary)`;
+          pAction.style.border = num === 3 ? `2px dashed var(--error)` : `none`;
+          pAction.textContent = num === 1 ? `Erro de compilação` : (num === 3 ? `Cor transparente (0x00...)` : `Salvar`);
+        }
+      }
+    }
+
+    function answerBug(bugNum, optIdx) {
+      const opt = BUGS_DATA[bugNum].options[optIdx];
+      appState.stage2.bugsAnswered[bugNum] = { ok: opt.ok, fb: opt.fb };
+      renderBugClinic();
+      persistState();
+    }
+
+    function toggleBugKeyboard() {
+      appState.stage2.bugKeyboardOpen = !appState.stage2.bugKeyboardOpen;
+      renderBugClinic();
+      persistState();
+    }
+
+    function toggleBugScrollFix() {
+      appState.stage2.bugScrollFixed = !appState.stage2.bugScrollFixed;
+      renderBugClinic();
+      persistState();
+    }
+
+    /* ================================================================
+       STAGE 3: PARSONS PROBLEM (LINKTREE DE BOLSO)
+    ================================================================ */
+    const PARSONS_CHIPS = [
+      { id: `c-scaffold`, label: `Scaffold`, hint: `Estrutura completa da tela com AppBar e body.` },
+      { id: `c-scroll`, label: `SingleChildScrollView`, hint: `Garante rolagem em telas menores.` },
+      { id: `c-padding`, label: `EdgeInsets.all(20)`, hint: `Respiro externo uniforme nas 4 bordas.` },
+      { id: `c-stretch`, label: `CrossAxisAlignment.stretch`, hint: `Estica os botões na largura total para facilitar o toque.` },
+      { id: `c-icon`, label: `Icon(Icons.code)`, hint: `Ícone de apoio visual para acessibilidade.` },
+      { id: `c-btn`, label: `ElevatedButton`, hint: `Botão de destaque para a ação principal (CTA).` },
+      { id: `c-row`, label: `Row`, distractor: true, hint: `Distrator: Row coloca itens lado a lado na horizontal.` },
+      { id: `c-text`, label: `Text`, distractor: true, hint: `Distrator: Text só exibe texto, não cria ação clicável.` }
+    ];
+
+    const EXPECTED_SLOTS = [`c-scaffold`, `c-scroll`, `c-padding`, `c-stretch`, `c-icon`, `c-btn`];
+
+    const PARSONS_BLOCKS = [
+      { id: `b1`, label: `1. Proteção Base: SafeArea + SingleChildScrollView`, correctIdx: 0 },
+      { id: `b2`, label: `2. Identidade: Avatar + Nome + Bio curta`, correctIdx: 1 },
+      { id: `b3`, label: `3. Lista de 3 Links com SizedBox(height: 12)`, correctIdx: 2 },
+      { id: `b4`, label: `4. Ação Principal (CTA) na Thumb Zone inferior`, correctIdx: 3 }
+    ];
+
+    function selectChip(chipId) {
+      appState.stage3.selectedChip = appState.stage3.selectedChip === chipId ? null : chipId;
+      renderStage3();
+      persistState();
+    }
+
+    function placeInSlot(slotIdx) {
+      const s3 = appState.stage3;
+      if (s3.selectedChip) {
+        // Remove chip from any other slot first
+        for (let i = 0; i < s3.slots.length; i++) {
+          if (s3.slots[i] === s3.selectedChip) s3.slots[i] = null;
+        }
+        s3.slots[slotIdx] = s3.selectedChip;
+        s3.selectedChip = null;
+        s3.slotsVerified = false;
+      } else if (s3.slots[slotIdx]) {
+        // Clicking filled slot returns chip to bank
+        s3.slots[slotIdx] = null;
+        s3.slotsVerified = false;
+      }
+      renderStage3();
+      persistState();
+    }
+
+    function verifyParsonsSlots() {
+      appState.stage3.slotsVerified = true;
+      const s3 = appState.stage3;
+      let correct = 0;
+      let empty = 0;
+      const errors = [];
+      for (let i = 0; i < EXPECTED_SLOTS.length; i++) {
+        if (!s3.slots[i]) {
+          empty++;
+        } else if (s3.slots[i] === EXPECTED_SLOTS[i]) {
+          correct++;
+        } else {
+          const placed = PARSONS_CHIPS.find(function (c) { return c.id === s3.slots[i]; });
+          errors.push(`Lacuna ` + (i + 1) + `: ` + (placed ? placed.label : ``) + ` — ` + (placed ? placed.hint : ``));
+        }
+      }
+      const fb = document.getElementById(`s3-slot-feedback`);
+      if (fb) {
+        if (empty > 0) {
+          fb.textContent = `Ainda faltam ` + empty + ` lacuna(s) para preencher. Selecione uma peça no banco e clique na lacuna.`;
+          fb.className = `feedback-box is-visible is-warn`;
+        } else if (correct === EXPECTED_SLOTS.length) {
+          fb.textContent = `Excelente! Todas as 6 peças encaixaram perfeitamente. Seu esqueleto de LinkTree de Bolso está compilando com boas práticas (Indicador 3).`;
+          fb.className = `feedback-box is-visible is-ok`;
+        } else {
+          fb.textContent = `Você acertou ` + correct + ` de 6. Pistas para ajustar: ` + errors.join(` | `);
+          fb.className = `feedback-box is-visible is-warn`;
+        }
+      }
+      renderStage3();
+      persistState();
+    }
+
+    function showParsonsHint() {
+      const s3 = appState.stage3;
+      const fb = document.getElementById(`s3-slot-feedback`);
+      if (!fb) return;
+      const slotHints = [
+        `Lacuna 1: todo app com AppBar e body começa pelo Scaffold.`,
+        `Lacuna 2: o body precisa de proteção contra rolagem (SingleChildScrollView).`,
+        `Lacuna 3: padding pede uma medida EdgeInsets.`,
+        `Lacuna 4: para os botões ocuparem toda a largura (facilitando o toque), usamos CrossAxisAlignment.stretch.`,
+        `Lacuna 5: o parâmetro icon: espera um widget Icon(...).`,
+        `Lacuna 6: o botão principal da tela usa ElevatedButton.`
+      ];
+      let nextIdx = 0;
+      for (let i = 0; i < EXPECTED_SLOTS.length; i++) {
+        if (s3.slots[i] !== EXPECTED_SLOTS[i]) {
+          nextIdx = i;
+          break;
+        }
+      }
+      fb.textContent = `Dica de mediação — ` + slotHints[nextIdx];
+      fb.className = `feedback-box is-visible`;
+    }
+
+    function clearParsonsSlots() {
+      appState.stage3.slots = [null, null, null, null, null, null];
+      appState.stage3.selectedChip = null;
+      appState.stage3.slotsVerified = false;
+      const fb = document.getElementById(`s3-slot-feedback`);
+      if (fb) fb.className = `feedback-box`;
+      renderStage3();
+      persistState();
+    }
+
+    function moveOrderBlock(idx, delta) {
+      const arr = appState.stage3.orderIds;
+      const target = idx + delta;
+      if (target < 0 || target >= arr.length) return;
+      const tmp = arr[idx];
+      arr[idx] = arr[target];
+      arr[target] = tmp;
+      appState.stage3.orderVerified = false;
+      renderStage3();
+      persistState();
+    }
+
+    function verifyParsonsOrder() {
+      appState.stage3.orderVerified = true;
+      const expected = [`b1`, `b2`, `b3`, `b4`];
+      const ok = expected.every(function (id, i) { return appState.stage3.orderIds[i] === id; });
+      const fb = document.getElementById(`s3-order-feedback`);
+      const badge = document.getElementById(`s3-order-badge`);
+      if (fb) {
+        fb.textContent = ok
+          ? `Ordem ergonômica perfeita! Primeiro garantimos rolagem segura, depois apresentamos quem você é, os links e por fim a ação principal na Thumb Zone.`
+          : `Quase lá! Pense no fluxo do usuário: 1) Proteção Base (SafeArea/Scroll) -> 2) Identidade no topo -> 3) Lista de links -> 4) Ação principal na Thumb Zone inferior.`;
+        fb.className = `feedback-box is-visible ` + (ok ? `is-ok` : `is-warn`);
+      }
+      if (badge) {
+        badge.textContent = ok ? `Ordem Validada` : `Reorganizar`;
+        badge.className = ok ? `tag tag--green` : `tag tag--yellow`;
+      }
+      persistState();
+    }
+
+    function renderStage3() {
+      const s3 = appState.stage3;
+      const bankEl = document.getElementById(`s3-chip-bank`);
+      const hintEl = document.getElementById(`s3-selected-hint`);
+      const countEl = document.getElementById(`s3-slots-count`);
+
+      const usedIds = s3.slots.filter(Boolean);
+
+      if (bankEl) {
+        bankEl.innerHTML = PARSONS_CHIPS.map(function (c) {
+          const isUsed = usedIds.indexOf(c.id) !== -1;
+          const isSel = s3.selectedChip === c.id;
+          return `<button type="button" class="code-chip ${isSel ? `is-active-chip` : ``}" ${isUsed ? `disabled` : ``} onclick="selectChip('${c.id}')">${c.label}</button>`;
+        }).join(``);
+      }
+
+      if (hintEl) {
+        const selObj = PARSONS_CHIPS.find(function (c) { return c.id === s3.selectedChip; });
+        hintEl.textContent = selObj ? `Selecionado: ` + selObj.label + ` (clique na lacuna)` : `Nenhuma peça selecionada`;
+      }
+
+      if (countEl) {
+        countEl.textContent = usedIds.length + `/6 lacunas preenchidas`;
+      }
+
+      const defaultSlotNames = [
+        `[1] Estrutura da tela`,
+        `[2] Proteção de rolagem`,
+        `[3] Margem externa`,
+        `[4] Esticar largura`,
+        `[5] Ícone acessível`,
+        `[6] Botão CTA principal`
+      ];
+
+      document.querySelectorAll(`.slot-btn`).forEach(function (btn) {
+        const idx = Number(btn.dataset.slot);
+        const placedId = s3.slots[idx];
+        const chip = PARSONS_CHIPS.find(function (c) { return c.id === placedId; });
+        btn.textContent = chip ? chip.label : defaultSlotNames[idx];
+        btn.className = `slot-btn`;
+        if (chip) btn.classList.add(`is-filled`);
+        if (s3.slotsVerified && chip) {
+          if (placedId === EXPECTED_SLOTS[idx]) btn.classList.add(`is-correct`);
+          else btn.classList.add(`is-wrong`);
+        }
+      });
+
+      // Render ordering list
+      const ordEl = document.getElementById(`s3-order-list`);
+      if (ordEl) {
+        ordEl.innerHTML = s3.orderIds.map(function (id, idx) {
+          const b = PARSONS_BLOCKS.find(function (x) { return x.id === id; });
+          return `<div class="order-item">
+            <span><strong>${b.label}</strong></span>
+            <div class="order-actions">
+              <button type="button" class="btn btn--sm" aria-label="Mover para cima" ${idx === 0 ? `disabled` : ``} onclick="moveOrderBlock(${idx}, -1)">↑</button>
+              <button type="button" class="btn btn--sm" aria-label="Mover para baixo" ${idx === s3.orderIds.length - 1 ? `disabled` : ``} onclick="moveOrderBlock(${idx}, 1)">↓</button>
+            </div>
+          </div>`;
+        }).join(``);
+      }
+
+      // Render progressive Phone preview
+      const pvBar = document.getElementById(`s3-pv-appbar`);
+      const pvTitle = document.getElementById(`s3-pv-title`);
+      const pvRender = document.getElementById(`s3-pv-slots-render`);
+
+      const hasScaffold = s3.slots[0] === `c-scaffold`;
+      if (pvBar && pvTitle) {
+        pvBar.style.background = hasScaffold ? `var(--tertiary)` : `var(--surface-container-high)`;
+        pvBar.style.color = hasScaffold ? `var(--on-tertiary)` : `var(--on-surface-variant)`;
+        pvTitle.textContent = hasScaffold ? `Meu LinkTree` : `[Aguardando Scaffold...]`;
+      }
+
+      if (pvRender) {
+        const orderPreviewMap = {
+          b1: `<div style="border:1px dashed var(--tertiary); padding:6px; font-size:0.75rem; color:var(--tertiary);">` + (s3.slots[1] === `c-scroll` ? `Scroll + SafeArea ativos` : `[Aguardando SingleChildScrollView...]`) + `</div>`,
+          b2: `<div style="padding:` + (s3.slots[2] === `c-padding` ? `12px` : `2px`) + `; background:var(--surface-container-low); border:2px solid var(--outline); font-weight:600; font-size:0.86rem;">Dev Mobile em Formação</div>`,
+          b3: `<div style="display:flex; align-items:center; justify-content:` + (s3.slots[3] === `c-stretch` ? `center` : `flex-start`) + `; gap:8px; width:` + (s3.slots[3] === `c-stretch` ? `100%` : `auto`) + `; padding:12px; border:2px solid var(--outline); background:var(--phone-screen-bg); font-weight:700; font-size:0.84rem;">` + (s3.slots[4] === `c-icon` ? `<i data-lucide="code-2" width="16" height="16" aria-hidden="true"></i>` : ``) + `<span>Portfólio GitHub</span></div>`,
+          b4: `<div style="width:` + (s3.slots[3] === `c-stretch` ? `100%` : `auto`) + `; padding:14px; text-align:center; border:2px solid var(--outline); background:` + (s3.slots[5] === `c-btn` ? `var(--primary-container)` : `var(--surface-container-high)`) + `; font-weight:700; font-size:0.85rem; text-transform:uppercase;">` + (s3.slots[5] === `c-btn` ? `Falar comigo` : `[Aguardando ElevatedButton...]`) + `</div>`
+        };
+        pvRender.innerHTML = s3.orderIds.map(function (id) { return orderPreviewMap[id] || ``; }).join(``);
+        refreshIcons();
+      }
+    }
+
+    /* ================================================================
+       STAGE 4: AUTONOMOUS BUILD, VALIDATION & DELIVERY
+    ================================================================ */
+    const THEMES_S4 = {
+      cobalt: {
+        label: `Azul Cobalto`,
+        primaryHex: `0xFF0055FF`,
+        primaryCss: `#0055ff`,
+        onPrimaryCss: `#ffffff`,
+        bgHex: `0xFFF5F0E8`,
+        bgCss: `#f5f0e8`,
+        ratio: `5.6:1`
+      },
+      ink: {
+        label: `Contraste Escuro`,
+        primaryHex: `0xFF1A1A1A`,
+        primaryCss: `#1a1a1a`,
+        onPrimaryCss: `#ffcc00`,
+        bgHex: `0xFFFFFFFF`,
+        bgCss: `#ffffff`,
+        ratio: `14.8:1`
+      },
+      forest: {
+        label: `Verde Botânico`,
+        primaryHex: `0xFF157A3C`,
+        primaryCss: `#157a3c`,
+        onPrimaryCss: `#ffffff`,
+        bgHex: `0xFFF5F0E8`,
+        bgCss: `#f5f0e8`,
+        ratio: `5.1:1`
+      },
+      terracotta: {
+        label: `Terracota`,
+        primaryHex: `0xFFA63A1E`,
+        primaryCss: `#a63a1e`,
+        onPrimaryCss: `#ffffff`,
+        bgHex: `0xFFF5F0E8`,
+        bgCss: `#f5f0e8`,
+        ratio: `6.2:1`
+      }
+    };
+
+    function getInitials(name) {
+      const parts = (name || `Dev`).trim().split(/\s+/);
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function escapeDartString(str) {
+      return String(str || ``).replace(/\\/g, `\\\\`).replace(/'/g, `\\'`);
+    }
+
+    function generateStage4DartCode() {
+      const s4 = appState.stage4;
+      const th = THEMES_S4[s4.theme] || THEMES_S4.cobalt;
+      const initials = escapeDartString(getInitials(s4.name));
+      const name = escapeDartString(s4.name || `Seu Nome`);
+      const role = escapeDartString(s4.role || `Desenvolvimento Mobile`);
+      const bio = escapeDartString(s4.bio || `Bio curta e objetiva.`);
+      const l1 = escapeDartString(s4.link1 || `Link 1`);
+      const l2 = escapeDartString(s4.link2 || `Link 2`);
+      const l3 = escapeDartString(s4.link3 || `Link 3`);
+      const cta = escapeDartString(s4.cta || `Contato`);
+
+      return `import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const MaterialApp(
+    debugShowCheckedModeBanner: false,
+    home: MeuLinkTreePage(),
+  ));
+}
+
+class MeuLinkTreePage extends StatelessWidget {
+  const MeuLinkTreePage({super.key});
+
+  void _mostrarFeedback(BuildContext context, String mensagem) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(mensagem)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(${th.bgHex}),
+      appBar: AppBar(
+        title: const Text('Meu Portfólio Mobile'),
+        backgroundColor: const Color(${th.primaryHex}),
+        foregroundColor: Colors.white,
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              CircleAvatar(
+                radius: 36,
+                backgroundColor: const Color(${th.primaryHex}),
+                child: const Text(
+                  '${initials}',
+                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 22),
+                ),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                '${name}',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+              ),
+              const Text(
+                '${role}',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                '${bio}',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 14),
+              ),
+              const SizedBox(height: 24),
+              ElevatedButton.icon(
+                icon: const Icon(Icons.code),
+                label: const Text('${l1}'),
+                style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(50)),
+                onPressed: () => _mostrarFeedback(context, 'Abrindo: ${l1}'),
+              ),
+              const SizedBox(height: 12),
+              ElevatedButton.icon(
+                icon: const Icon(Icons.description),
+                label: const Text('${l2}'),
+                style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(50)),
+                onPressed: () => _mostrarFeedback(context, 'Abrindo: ${l2}'),
+              ),
+              const SizedBox(height: 12),
+              ElevatedButton.icon(
+                icon: const Icon(Icons.phone_android),
+                label: const Text('${l3}'),
+                style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(50)),
+                onPressed: () => _mostrarFeedback(context, 'Abrindo: ${l3}'),
+              ),
+              const SizedBox(height: 28),
+              ElevatedButton.icon(
+                icon: const Icon(Icons.send),
+                label: const Text('${cta}'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(${th.primaryHex}),
+                  foregroundColor: Colors.white,
+                  minimumSize: const Size.fromHeight(54),
+                ),
+                onPressed: () => _mostrarFeedback(context, 'Ação principal: ${cta}'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}`;
+    }
+
+    function updateStage4FromForm() {
+      const s4 = appState.stage4;
+      const g = function (id) { return document.getElementById(id); };
+      if (g(`s4-name`)) s4.name = g(`s4-name`).value;
+      if (g(`s4-role`)) s4.role = g(`s4-role`).value;
+      if (g(`s4-bio`)) s4.bio = g(`s4-bio`).value;
+      if (g(`s4-link1`)) s4.link1 = g(`s4-link1`).value;
+      if (g(`s4-link2`)) s4.link2 = g(`s4-link2`).value;
+      if (g(`s4-link3`)) s4.link3 = g(`s4-link3`).value;
+      if (g(`s4-cta`)) s4.cta = g(`s4-cta`).value;
+      renderStage4();
+      persistState();
+    }
+
+    function setStage4Theme(themeKey) {
+      appState.stage4.theme = themeKey;
+      renderStage4();
+      persistState();
+    }
+
+    function setStage4Device(dev) {
+      appState.stage4.device = dev;
+      renderStage4();
+      persistState();
+    }
+
+    function toggleStage4ThumbZone() {
+      appState.stage4.showThumbZone = !appState.stage4.showThumbZone;
+      renderStage4();
+      persistState();
+    }
+
+    function triggerPhoneSnack(kind, idx) {
+      const sb = document.getElementById(`s4-snackbar`);
+      if (!sb) return;
+      const s4 = appState.stage4;
+      const label = idx === 1 ? s4.link1 : (idx === 2 ? s4.link2 : (idx === 3 ? s4.link3 : s4.cta));
+      sb.textContent = `SnackBar Flutter: Abrindo "${label}"`;
+      sb.classList.add(`is-visible`);
+    }
+
+    function toggleManualCodeEdit() {
+      appState.stage4.manualMode = !appState.stage4.manualMode;
+      const ed = document.getElementById(`s4-code-editor`);
+      if (appState.stage4.manualMode && ed) {
+        appState.stage4.manualCode = ed.value;
+      }
+      renderStage4();
+      persistState();
+    }
+
+    function syncCodeFromForm() {
+      appState.stage4.manualMode = false;
+      appState.stage4.manualCode = ``;
+      renderStage4();
+      persistState();
+    }
+
+    function onManualCodeInput() {
+      const ed = document.getElementById(`s4-code-editor`);
+      if (ed && appState.stage4.manualMode) {
+        appState.stage4.manualCode = ed.value;
+        persistState();
+      }
+    }
+
+    function renderStage4() {
+      const s4 = appState.stage4;
+      const th = THEMES_S4[s4.theme] || THEMES_S4.cobalt;
+
+      // Theme buttons
+      [`cobalt`, `ink`, `forest`, `terracotta`].forEach(function (t) {
+        const b = document.getElementById(`s4-theme-` + t);
+        if (b) b.classList.toggle(`btn--active`, s4.theme === t);
+      });
+
+      // Bio counter (Lei de Hick)
+      const bioLen = (s4.bio || ``).length;
+      const bioBadge = document.getElementById(`s4-bio-count`);
+      if (bioBadge) {
+        bioBadge.textContent = bioLen + `/90`;
+        bioBadge.className = bioLen <= 90 ? `tag tag--green` : `tag tag--yellow`;
+      }
+
+      // Preview texts & styles
+      const setTxt = function (id, val) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+      setTxt(`s4-pv-avatar`, getInitials(s4.name));
+      setTxt(`s4-pv-name`, s4.name || `Seu Nome`);
+      setTxt(`s4-pv-role`, s4.role || `Sua Área`);
+      setTxt(`s4-pv-bio`, s4.bio || `Sua apresentação curta.`);
+      setTxt(`s4-pv-link1`, s4.link1 || `Link 1`);
+      setTxt(`s4-pv-link2`, s4.link2 || `Link 2`);
+      setTxt(`s4-pv-link3`, s4.link3 || `Link 3`);
+      setTxt(`s4-pv-cta`, s4.cta || `Contato`);
+
+      const screen = document.getElementById(`s4-phone-screen`);
+      if (screen) screen.style.background = th.bgCss;
+      const appbar = document.getElementById(`s4-pv-appbar`);
+      if (appbar) {
+        appbar.style.background = th.primaryCss;
+        appbar.style.color = th.onPrimaryCss;
+      }
+      const av = document.getElementById(`s4-pv-avatar`);
+      if (av) {
+        av.style.background = th.primaryCss;
+        av.style.color = th.onPrimaryCss;
+      }
+      const ctaBtn = document.getElementById(`s4-pv-cta-btn`);
+      if (ctaBtn) {
+        ctaBtn.style.background = th.primaryCss;
+        ctaBtn.style.color = th.onPrimaryCss;
+      }
+
+      // Device & Thumb Zone toggles
+      const frame = document.getElementById(`s4-phone-frame`);
+      if (frame) frame.classList.toggle(`is-tablet`, s4.device === `tablet`);
+      const dp = document.getElementById(`s4-dev-phone`);
+      const dt = document.getElementById(`s4-dev-tablet`);
+      if (dp) dp.classList.toggle(`btn--active`, s4.device === `phone`);
+      if (dt) dt.classList.toggle(`btn--active`, s4.device === `tablet`);
+
+      const tzOv = document.getElementById(`s4-tz-overlay`);
+      const tzBtn = document.getElementById(`s4-tz-btn`);
+      if (tzOv) tzOv.classList.toggle(`is-visible`, s4.showThumbZone);
+      if (tzBtn) tzBtn.classList.toggle(`btn--active`, s4.showThumbZone);
+
+      // Editor sync
+      const ed = document.getElementById(`s4-code-editor`);
+      const modeBadge = document.getElementById(`s4-edit-mode-badge`);
+      const manBtn = document.getElementById(`btn-toggle-manual`);
+      if (ed) {
+        ed.readOnly = !s4.manualMode;
+        if (!s4.manualMode) {
+          ed.value = generateStage4DartCode();
+        } else if (s4.manualCode) {
+          ed.value = s4.manualCode;
+        }
+      }
+      if (modeBadge) {
+        modeBadge.textContent = s4.manualMode ? `Edição Manual` : `Sincronizado`;
+        modeBadge.className = s4.manualMode ? `tag tag--yellow` : `tag tag--green`;
+      }
+      if (manBtn) manBtn.classList.toggle(`btn--active`, s4.manualMode);
+    }
+
+    function checkBalancedDelimiters(code) {
+      const pairs = { '(': ')', '[': ']', '{': '}' };
+      const stack = [];
+      let inSingle = false;
+      let inDouble = false;
+      for (let i = 0; i < code.length; i++) {
+        const ch = code[i];
+        const prev = i > 0 ? code[i - 1] : ``;
+        if (ch === `'` && !inDouble && prev !== `\\`) { inSingle = !inSingle; continue; }
+        if (ch === `"` && !inSingle && prev !== `\\`) { inDouble = !inDouble; continue; }
+        if (inSingle || inDouble) continue;
+        if (pairs[ch]) {
+          stack.push(pairs[ch]);
+        } else if (ch === `)` || ch === `]` || ch === `}`) {
+          if (stack.length === 0 || stack.pop() !== ch) return false;
+        }
+      }
+      return stack.length === 0 && !inSingle && !inDouble;
+    }
+
+    function runCoherenceCheck() {
+      const ed = document.getElementById(`s4-code-editor`);
+      const rep = document.getElementById(`s4-coherence-report`);
+      if (!ed || !rep) return;
+      const code = ed.value;
+      const th = THEMES_S4[appState.stage4.theme] || THEMES_S4.cobalt;
+
+      const checks = [
+        {
+          ok: checkBalancedDelimiters(code),
+          ind: `Ind. 3`,
+          label: `Parênteses (), colchetes [] e chaves {} balanceados`,
+          fix: `Verifique se faltou fechar algum widget ou string antes de compilar.`
+        },
+        {
+          ok: /Scaffold\s*\(/.test(code) && /Column\s*\(/.test(code),
+          ind: `Ind. 3`,
+          label: `Hierarquia estrutural presente (Scaffold + Column)`,
+          fix: `Mantenha o Scaffold na raiz da tela e a Column para empilhar os itens.`
+        },
+        {
+          ok: /SingleChildScrollView\s*\(/.test(code),
+          ind: `Ind. 2`,
+          label: `Proteção contra overflow com SingleChildScrollView`,
+          fix: `Envolva a Column com SingleChildScrollView para telas menores.`
+        },
+        {
+          ok: /minimumSize\s*:|padding\s*:/.test(code) && /50|52|54|48/.test(code),
+          ind: `Ind. 2`,
+          label: `Botões dimensionados segundo a Lei de Fitts (>= 48 dp)`,
+          fix: `Defina minimumSize: const Size.fromHeight(50) ou padding generoso nos botões.`
+        },
+        {
+          ok: (appState.stage4.bio || ``).length <= 90,
+          ind: `Ind. 2`,
+          label: `Bio objetiva conforme a Lei de Hick (` + (appState.stage4.bio || ``).length + `/90 caracteres)`,
+          fix: `Reduza a bio para até 90 caracteres para facilitar a leitura rápida.`
+        }
+      ];
+
+      let passed = 0;
+      const rows = checks.map(function (c) {
+        if (c.ok) passed++;
+        return `<div class="status-row">
+          <div>
+            <span class="tag">${c.ind}</span>
+            <strong>${c.label}</strong>
+            ${c.ok ? `` : `<div style="font-size:0.82rem; color:var(--error); margin-top:2px;">${c.fix}</div>`}
+          </div>
+          <span class="tag ${c.ok ? `tag--green` : `tag--error`}">${c.ok ? `OK` : `Corrigir`}</span>
+        </div>`;
+      }).join(``);
+
+      rep.style.display = `grid`;
+      rep.innerHTML = `<div class="btn-row" style="justify-content:space-between;">
+        <strong>Relatório de Coerência — Indicadores 2 e 3</strong>
+        <span class="tag ${passed === checks.length ? `tag--green` : `tag--yellow`}">${passed}/${checks.length} Verificações OK · Contraste ${th.ratio}</span>
+      </div>
+      <div class="status-list">${rows}</div>`;
+    }
+
+    function showStage4ActionMsg(text, isOk) {
+      const el = document.getElementById(`s4-action-msg`);
+      if (!el) return;
+      el.textContent = text;
+      el.className = `feedback-box is-visible ` + (isOk ? `is-ok` : `is-warn`);
+    }
+
+    function copyFinalCode() {
+      const ed = document.getElementById(`s4-code-editor`);
+      if (!ed) return;
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === `function`) {
+        navigator.clipboard.writeText(ed.value).then(function () {
+          showStage4ActionMsg(`Código main.dart copiado para a área de transferência!`, true);
+        }).catch(function () {
+          ed.select();
+          showStage4ActionMsg(`Código selecionado no editor — pressione Ctrl+C para copiar.`, true);
+        });
+      } else {
+        ed.select();
+        showStage4ActionMsg(`Código selecionado no editor — pressione Ctrl+C para copiar.`, true);
+      }
+    }
+
+    function triggerDownload(content, filename) {
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: filename
+        });
+        return;
+      }
+      const blob = new Blob([content], { type: `text/plain;charset=utf-8` });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement(`a`);
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadDartFile() {
+      const ed = document.getElementById(`s4-code-editor`);
+      if (!ed) return;
+      triggerDownload(ed.value, `main.dart`);
+      showStage4ActionMsg(`Arquivo main.dart preparado para download!`, true);
+    }
+
+    function downloadDeliveryPackage() {
+      const ed = document.getElementById(`s4-code-editor`);
+      const r = appState.reflections;
+      const done = appState.completedStages.filter(Boolean).length;
+      const report = [
+        `OFICINA DESMANCHA E MONTA — RELATORIO DE ENTREGA (UC12)`,
+        `Foco: Recomposicao dos Indicadores 2 (Usabilidade) e 3 (Boas Praticas)`,
+        `Etapas concluidas: ` + done + `/4`,
+        ``,
+        `--- AUTOAVALIACAO FORMATIVA POR ETAPA ---`,
+        `Etapa 1 (Raio-X): ` + (r[1].scale || `Nao marcado`) + ` | Nota: ` + (r[1].note || `-`),
+        `Etapa 2 (Modificacao): ` + (r[2].scale || `Nao marcado`) + ` | Nota: ` + (r[2].note || `-`),
+        `Etapa 3 (Lacunas): ` + (r[3].scale || `Nao marcado`) + ` | Nota: ` + (r[3].note || `-`),
+        ``,
+        `--- AUTOAVALIACAO FINAL ---`,
+        `Indicador 2 (Layout e Usabilidade): ` + (r[4].ind2 || `Nao marcado`),
+        `Indicador 3 (Codigo Dart/Flutter): ` + (r[4].ind3 || `Nao marcado`),
+        `Sintese pessoal: ` + (r[4].note || `-`),
+        ``,
+        `--- CODIGO FLUTTER ENTREGUE (main.dart) ---`,
+        ed ? ed.value : generateStage4DartCode()
+      ].join(`\n`);
+
+      triggerDownload(report, `entrega_oficina_uc12.txt`);
+      showStage4ActionMsg(`Relatório completo (autoavaliação + código) baixado!`, true);
+    }
+
+    /* ================================================================
+       RESTORE & INIT
+    ================================================================ */
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function applyAllStateToUI() {
+      // Stage 1
+      toggleStage1View(appState.stage1.viewMode || `code`);
+      selectWidget(appState.stage1.selectedWidget || `scaffold`);
+      const ov1 = document.getElementById(`s1-tz-overlay`);
+      const bt1 = document.getElementById(`btn-toggle-tz1`);
+      if (ov1) ov1.classList.toggle(`is-visible`, Boolean(appState.stage1.showThumbZone));
+      if (bt1) bt1.classList.toggle(`btn--active`, Boolean(appState.stage1.showThumbZone));
+      Object.keys(appState.stage1.quiz || {}).forEach(function (qid) {
+        const q = appState.stage1.quiz[qid];
+        const fb = document.getElementById(`fb-` + qid);
+        if (fb && q) {
+          fb.textContent = q.message;
+          fb.className = `feedback-box is-visible ` + (q.isCorrect ? `is-ok` : `is-warn`);
+        }
+      });
+
+      // Stage 2
+      const pR = document.getElementById(`s2-pad-range`);
+      const pN = document.getElementById(`s2-pad-num`);
+      const gR = document.getElementById(`s2-gap-range`);
+      const gN = document.getElementById(`s2-gap-num`);
+      if (pR) pR.value = appState.stage2.padding;
+      if (pN) pN.value = appState.stage2.padding;
+      if (gR) gR.value = appState.stage2.gap;
+      if (gN) gN.value = appState.stage2.gap;
+      renderStage2();
+      selectBug(appState.stage2.activeBug || 1);
+
+      // Stage 3
+      renderStage3();
+
+      // Stage 4 form fields
+      const s4 = appState.stage4;
+      const setVal = function (id, val) {
+        const el = document.getElementById(id);
+        if (el) el.value = val;
+      };
+      setVal(`s4-name`, s4.name);
+      setVal(`s4-role`, s4.role);
+      setVal(`s4-bio`, s4.bio);
+      setVal(`s4-link1`, s4.link1);
+      setVal(`s4-link2`, s4.link2);
+      setVal(`s4-link3`, s4.link3);
+      setVal(`s4-cta`, s4.cta);
+      renderStage4();
+
+      // Reflections
+      for (let s = 1; s <= 4; s++) {
+        const ref = appState.reflections[s] || {};
+        const noteEl = document.getElementById(`ref-note-` + s);
+        if (noteEl) noteEl.value = ref.note || ``;
+        document.querySelectorAll(`.scale-btn[data-ref="` + s + `"]`).forEach(function (b) {
+          b.classList.toggle(`is-picked`, b.dataset.val === ref.scale);
+        });
+      }
+      [`ind2`, `ind3`].forEach(function (k) {
+        const val = (appState.reflections[4] || {})[k];
+        document.querySelectorAll(`.scale-btn[data-ind="` + k + `"]`).forEach(function (b) {
+          b.classList.toggle(`is-picked`, b.dataset.val === val);
+        });
+      });
+
+      updateProgressUI();
+      refreshIcons();
+    }
+
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = Object.assign(cloneDefaults(), saved);
+            appState.reflections = Object.assign(cloneDefaults().reflections, saved.reflections || {});
+            appState.stage1 = Object.assign(cloneDefaults().stage1, saved.stage1 || {});
+            appState.stage2 = Object.assign(cloneDefaults().stage2, saved.stage2 || {});
+            appState.stage3 = Object.assign(cloneDefaults().stage3, saved.stage3 || {});
+            appState.stage4 = Object.assign(cloneDefaults().stage4, saved.stage4 || {});
+          }
+        }
+      } catch (err) {
+        /* Fallback to defaults */
+      }
+
+      applyAllStateToUI();
+
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+          window.notebookAppApi.notifyAppReady();
+        }
+      } catch (err) {
+        /* Ignore outside host */
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
